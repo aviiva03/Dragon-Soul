@@ -4,14 +4,19 @@ using UnityEngine;
 [System.Serializable]
 public class GameData {
     public bool hasSword;
-    public bool isArenaCleared;
-
     public bool hasDragonClaw;
+    public bool isArenaCleared;
+    public string currentSceneName;
+
+    public bool hasCompletedFirstIsland = false;
 
     public float playerPosX;
     public float playerPosY;
     public float playerPosZ;
     public float playerRotY;
+
+    public string currentIslandID;
+    public string spawnPointID;
 
     public List<string> destroyedObjectIDs = new List<string>();
     public List<string> defeatedBossIDs = new List<string>();

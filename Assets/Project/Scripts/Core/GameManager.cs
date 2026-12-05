@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class GameManager : MonoBehaviour {
     public static GameManager Instance { get; private set; }
@@ -11,6 +12,7 @@ public class GameManager : MonoBehaviour {
     [Header("Respawn Settings")]
     [SerializeField] private Transform _defaultRespawnPoint;
     [SerializeField] private GameTextsData _textsData;
+    [SerializeField] private Transform _islandArrivalPoint;
 
     private Transform _currentRespawnPoint;
 
@@ -32,12 +34,23 @@ public class GameManager : MonoBehaviour {
         }
 
         if (PlayerProgress.Instance != null) {
+            // Если это НЕ первый остров (Рубиновый), и игрок только что приплыл, 
+            // ставим его на точку прибытия.
+            if (SceneManager.GetActiveScene().name != "Temple") // Имя твоей первой сцены
+            {
+                if (_islandArrivalPoint != null) {
+                    TeleportPlayer(_islandArrivalPoint.position, _islandArrivalPoint.rotation);
+                    // Сохраняем эту точку как чекпоинт
+                    PlayerProgress.Instance.SetPlayerPosition(_islandArrivalPoint.position, _islandArrivalPoint.rotation);
+                    return;
+                }
+            }
+
+            // Если есть сейв — ставим на сохраненную позицию
             if (PlayerProgress.Instance.TryGetPlayerPosition(out Vector3 pos, out Quaternion rot)) {
                 TeleportPlayer(pos, rot);
             } else {
-                if (_defaultRespawnPoint != null) {
-                    TeleportPlayer(_defaultRespawnPoint.position, _defaultRespawnPoint.rotation);
-                }
+                TeleportPlayer(_defaultRespawnPoint.position, _defaultRespawnPoint.rotation);
             }
         }
     }

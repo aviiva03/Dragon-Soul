@@ -20,6 +20,9 @@ public class PlayerProgress : MonoBehaviour {
     private Quaternion _savedPlayerRotation;
     private bool _hasSavedPosition = false;
 
+    public string CurrentIslandID { get; private set; } = "Island_01";
+    public string SpawnPointID { get; private set; } = "Start";
+
     private void Awake() {
         if (Instance != null && Instance != this) { Destroy(gameObject); return; }
         Instance = this;
@@ -38,6 +41,11 @@ public class PlayerProgress : MonoBehaviour {
         HasDragonClaw = true;
         UnlockAbility("Biyu_Attack");
         SaveSystem.SaveGame();
+    }
+
+    public void SetNextIsland(string islandID, string spawnPointID) {
+        CurrentIslandID = islandID;
+        SpawnPointID = spawnPointID;
     }
 
     // --- ¿–≈Õ¿ ---
@@ -102,10 +110,15 @@ public class PlayerProgress : MonoBehaviour {
         data.hasSword = HasSword;
         data.hasDragonClaw = HasDragonClaw;
         data.isArenaCleared = IsArenaCleared;
+        data.currentSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+
         data.destroyedObjectIDs = _destroyedObjects;
         data.defeatedBossIDs = _defeatedBosses;
         data.completedDialogueIDs = _completedDialogues;
         data.unlockedAbilityIDs = _unlockedAbilities;
+
+        data.currentIslandID = CurrentIslandID;
+        data.spawnPointID = SpawnPointID;
 
         if (_hasSavedPosition) {
             data.PlayerPosition = _savedPlayerPosition;
@@ -122,6 +135,9 @@ public class PlayerProgress : MonoBehaviour {
         _defeatedBosses = data.defeatedBossIDs ?? new List<string>();
         _completedDialogues = data.completedDialogueIDs ?? new List<string>();
         _unlockedAbilities = data.unlockedAbilityIDs ?? new List<string>();
+
+        CurrentIslandID = data.currentIslandID;
+        SpawnPointID = data.spawnPointID;
 
         if (data.playerPosX != 0f || data.playerPosY != 0f || data.playerPosZ != 0f) {
             _savedPlayerPosition = data.PlayerPosition;
