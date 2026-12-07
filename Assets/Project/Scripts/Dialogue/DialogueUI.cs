@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using TMPro;
 using UnityEngine.UI;
+using UnityEngine.InputSystem;
 
 public class DialogueUI : MonoBehaviour {
 
@@ -76,8 +77,7 @@ public class DialogueUI : MonoBehaviour {
 
             _isWaitingForChoice = false;
             _choicesContainer.gameObject.SetActive(false);
-        }
-        else {
+        } else {
             while (!_advanceRequested) {
                 yield return null;
             }
@@ -91,11 +91,13 @@ public class DialogueUI : MonoBehaviour {
         if (!gameObject.activeSelf) return;
         if (_isWaitingForChoice) return;
 
-        if (Input.GetKeyDown(KeyCode.Space) || Input.GetMouseButtonDown(0)) {
+        bool advancePressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) ||
+                              (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
+
+        if (advancePressed) {
             if (_isTyping) {
                 _advanceRequested = true;
-            }
-            else if (_isTextFullyRevealed && (_choicesContainer.gameObject.activeSelf == false)) {
+            } else if (_isTextFullyRevealed && (_choicesContainer.gameObject.activeSelf == false)) {
                 _advanceRequested = true;
             }
         }

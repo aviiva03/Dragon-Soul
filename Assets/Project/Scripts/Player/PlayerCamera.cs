@@ -1,9 +1,7 @@
-using Cinemachine;
 using UnityEngine;
 
 public class PlayerCamera : MonoBehaviour {
 
-    [SerializeField] private CinemachineFreeLook _vcam;
     [SerializeField] private Transform _mainCamera;
 
     public Transform CameraTransform => _mainCamera;

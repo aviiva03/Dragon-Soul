@@ -18,7 +18,6 @@ public class PlayerController : MonoBehaviour {
     [SerializeField] private float _slopeDownRayLength = 0.5f;
 
     [Header("Combat Input Settings")]
-    [Tooltip("Сколько секунд нужно держать ЛКМ, чтобы сработала тяжелая атака")]
     [SerializeField] private float _heavyAttackHoldTime = 0.3f;
 
     // Ссылки
@@ -35,12 +34,10 @@ public class PlayerController : MonoBehaviour {
     private bool _jumpPressedThisFrame;
     private bool _dodgePressedThisFrame;
     private bool _jumpReleased;
-
-    // НОВОЕ: Флаги для кнопок
     private bool _interactPressedThisFrame;
     private bool _biyuAbilityPressedThisFrame;
 
-    // Таймеры ввода атаки
+    // Таймеры атаки
     private float _lightAttackHoldTimer;
     private bool _isHoldingAttack;
     private bool _lightAttackReleased;
@@ -60,12 +57,8 @@ public class PlayerController : MonoBehaviour {
     public bool WantsToJump => _jumpPressedThisFrame && _coyoteTimer > 0f;
     public bool WantsToDodge => _dodgePressedThisFrame && Time.time - _lastDodgeTime > _stats.DodgeCooldown && _stats.HasStamina(_stats.DodgeStaminaCost);
     public bool WantsToSprint => (Mouse.current != null && Mouse.current.rightButton.isPressed) && HasMoveInput && IsGrounded && _stats.HasStamina(1f);
-
-    // Атаки
     public bool WantsLightAttack => HasSword && _lightAttackReleased && !IsAttacking;
     public bool WantsHeavyAttack => HasSword && _isHoldingAttack && _lightAttackHoldTimer >= _heavyAttackHoldTime && !_heavyAttackTriggered && !IsAttacking;
-
-    // НОВОЕ: Свойства для взаимодействия и способности
     public bool WantsToInteract => _interactPressedThisFrame;
     public bool WantsToUseBiyuAbility => _biyuAbilityPressedThisFrame;
 
@@ -93,11 +86,9 @@ public class PlayerController : MonoBehaviour {
     public int LightAttackComboIndex => _lightAttackComboIndex;
     public bool IsInComboWindow => _comboWindowTimer > 0f;
 
-    // Attack buffer
     private float _attackBufferTimer;
     public bool HasBufferedAttack => _attackBufferTimer > 0f;
 
-    // FSM
     private PlayerStateMachine _stateMachine;
     private PlayerStateFactory _factory;
 
@@ -129,7 +120,6 @@ public class PlayerController : MonoBehaviour {
 
         _input.Player.Dodge.performed += ctx => _dodgePressedThisFrame = true;
 
-        // АТАКА (ЛКМ)
         _input.Player.LightAttack.started += ctx => {
             _isHoldingAttack = true;
             _lightAttackHoldTimer = 0f;
@@ -145,7 +135,6 @@ public class PlayerController : MonoBehaviour {
             }
         };
 
-        // НОВОЕ: Взаимодействие и способность
         _input.Player.Interact.performed += ctx => _interactPressedThisFrame = true;
         _input.Player.BiyuAttack.performed += ctx => _biyuAbilityPressedThisFrame = true;
     }
@@ -168,14 +157,10 @@ public class PlayerController : MonoBehaviour {
         _stats.RegenStamina(Time.deltaTime);
         UpdateAnimator();
 
-        // Сброс флагов
         _lightAttackReleased = false;
         _jumpPressedThisFrame = false;
         _dodgePressedThisFrame = false;
         _jumpReleased = false;
-
-        // НОВОЕ: Сброс кнопок
-        _interactPressedThisFrame = false;
         _biyuAbilityPressedThisFrame = false;
     }
 
@@ -273,6 +258,11 @@ public class PlayerController : MonoBehaviour {
     public void AdvanceCombo() => _lightAttackComboIndex = (_lightAttackComboIndex + 1) % 2;
     public void ResetCombo() { _lightAttackComboIndex = 0; _comboWindowTimer = 0f; }
     public void ConsumeAttackBuffer() => _attackBufferTimer = 0f;
+    public bool ConsumeInteract() {
+        if (!_interactPressedThisFrame) return false;
+        _interactPressedThisFrame = false;
+        return true;
+    }
 
     public void ForceStopForCinematic() {
         _moveInput = Vector2.zero;

@@ -75,7 +75,6 @@ public class PlayerLightAttackState : PlayerState {
 
     private void PerformHitCheck() {
         float damage = Controller.LightAttackComboIndex == 0 ? Stats.LightAttackDamage1 : Stats.LightAttackDamage2;
-        // оепедюел пюдхся хг STATS!
         Controller.Hitbox.Activate(damage, Controller.transform.forward, Stats.LightAttackHitboxRadius);
     }
 

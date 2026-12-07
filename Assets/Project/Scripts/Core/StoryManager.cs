@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 
 public class StoryManager : MonoBehaviour {
@@ -17,6 +18,10 @@ public class StoryManager : MonoBehaviour {
     [SerializeField] private GameObject[] _bosses;
     [SerializeField] private string[] _bossIDs;
 
+    [Header("Bridge Trigger")]
+    [Tooltip("Триггер перехода на следующий остров (активируется только после победы над боссами)")]
+    [SerializeField] private GameObject _bridgeTrigger;
+
     private int _enemiesAlive = 0;
     private int _bossesAlive = 0;
 
@@ -28,37 +33,56 @@ public class StoryManager : MonoBehaviour {
     private void Start() {
         if (PlayerProgress.Instance == null) return;
 
-        // Если арена пройдена (боссы мертвы) - скрываем стену и ничего не спавним
+        // Если арена полностью пройдена
         if (PlayerProgress.Instance.IsArenaCleared) {
             if (_wallParent != null) _wallParent.SetActive(false);
+            if (_bridgeTrigger != null) _bridgeTrigger.SetActive(true);
+            DisableAllEnemies(); // На всякий случай
             return;
         }
 
-        // Если арена НЕ пройдена, стена должна быть на месте (возвращаем её при перезаходе)
+        // Если первая волна пройдена, но боссы еще нет (например, вышли из игры во время боя с боссами)
+        if (PlayerProgress.Instance.IsStage1Cleared) {
+            if (_wallParent != null) _wallParent.SetActive(false);
+            if (_bridgeTrigger != null) _bridgeTrigger.SetActive(false);
+            SpawnBosses(); // Спавним сразу боссов
+            return;
+        }
+
+        // Иначе — стена на месте, триггер выключен
         if (_wallParent != null) _wallParent.SetActive(true);
+        if (_bridgeTrigger != null) _bridgeTrigger.SetActive(false);
     }
+
+    private void DisableAllEnemies() {
+        if (_smallEnemies != null) foreach (var e in _smallEnemies) if (e != null) e.SetActive(false);
+        if (_bosses != null) foreach (var b in _bosses) if (b != null) b.SetActive(false);
+    }
+
+    // --- СТАРТ АРЕНЫ (вызывается из StoryTrigger) ---
 
     public void StartStage1() {
         if (PlayerProgress.Instance != null && PlayerProgress.Instance.IsArenaCleared) return;
+        if (PlayerProgress.Instance != null && PlayerProgress.Instance.IsStage1Cleared) return;
 
         ClearStealthArea();
 
-        // Спавним мелких врагов
+        _enemiesAlive = 0;
         foreach (var enemy in _smallEnemies) {
             if (enemy != null) {
                 enemy.SetActive(true);
                 _enemiesAlive++;
                 var health = enemy.GetComponent<Health>();
                 if (health != null) {
-                    health.Revive(); // Восстанавливаем здоровье мелким
-                    health.OnDied -= OnSmallEnemyDied;
-                    health.OnDied += OnSmallEnemyDied;
+                    health.Revive();
+                    health.OnDied -= OnEnemyDied; // Защита от дублей
+                    health.OnDied += OnEnemyDied;
                 }
             }
         }
     }
 
-    private void OnSmallEnemyDied() {
+    private void OnEnemyDied() {
         _enemiesAlive--;
         if (_enemiesAlive <= 0) {
             StartCoroutine(BreakWallRoutine());
@@ -66,15 +90,16 @@ public class StoryManager : MonoBehaviour {
     }
 
     private IEnumerator BreakWallRoutine() {
-        // Просто скрываем стену ВИЗУАЛЬНО. НЕ сохраняем это в сейв!
-        if (_wallParent != null) {
-            _wallParent.SetActive(false);
-        }
+        if (_wallParent != null) _wallParent.SetActive(false);
+
+        // СОХРАНЯЕМ, что первая волна пройдена!
+        if (PlayerProgress.Instance != null) PlayerProgress.Instance.SetStage1Cleared();
 
         yield return new WaitForSeconds(1f);
-
         SpawnBosses();
     }
+
+    // --- СПАВН БОССОВ ---
 
     public void SpawnBosses() {
         _bossesAlive = 0;
@@ -93,9 +118,9 @@ public class StoryManager : MonoBehaviour {
 
                 var health = boss.GetComponent<Health>();
                 if (health != null) {
-                    health.Revive(); // Восстанавливаем здоровье боссам
+                    health.Revive();
 
-                    health.OnDied -= () => OnBossDied(bossID);
+                    health.OnDied -= () => OnBossDied(bossID); // Защита
                     health.OnDied += () => OnBossDied(bossID);
 
                     if (BossHealthBarManager.Instance != null) {
@@ -113,32 +138,40 @@ public class StoryManager : MonoBehaviour {
         _bossesAlive--;
         if (PlayerProgress.Instance != null) PlayerProgress.Instance.RegisterBossDefeated(bossID);
 
-        // Вот ТУТ мы сохраняем, что арена пройдена (боссы мертвы)
         if (_bossesAlive <= 0) {
             if (PlayerProgress.Instance != null) PlayerProgress.Instance.SetArenaCleared();
+
             if (_wallParent != null) _wallParent.SetActive(false);
+
+            // АКТИВИРУЕМ МОСТ!
+            if (_bridgeTrigger != null) _bridgeTrigger.SetActive(true);
         }
     }
 
-    public void ResetArena() {
-        if (PlayerProgress.Instance == null || PlayerProgress.Instance.IsArenaCleared) return;
-
-        if (BossHealthBarManager.Instance != null) {
-            BossHealthBarManager.Instance.ClearAllBars();
-        }
-
-        foreach (var boss in _bosses) {
-            if (boss != null) boss.SetActive(false);
-        }
-        _bossesAlive = 0;
-    }
+    // --- РЕСПАВН (вызывается из GameManager при смерти игрока) ---
 
     public void RespawnBossesOnly() {
         if (PlayerProgress.Instance == null || PlayerProgress.Instance.IsArenaCleared) return;
 
-        // Если стена скрыта (мы дошли до боссов), то спавним боссов
+        // Если стена уже скрыта (значит, первая волна пройдена) — спавним БОССОВ
         if (_wallParent == null || !_wallParent.activeSelf) {
             SpawnBosses();
+        }
+        // Иначе — спавним МЕЛКИХ ВРАГОВ
+        else {
+            _enemiesAlive = 0;
+            foreach (var enemy in _smallEnemies) {
+                if (enemy != null) {
+                    enemy.SetActive(true);
+                    _enemiesAlive++;
+                    var health = enemy.GetComponent<Health>();
+                    if (health != null) {
+                        health.Revive();
+                        health.OnDied -= OnEnemyDied;
+                        health.OnDied += OnEnemyDied;
+                    }
+                }
+            }
         }
     }
 

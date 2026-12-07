@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class PlayerProgress : MonoBehaviour {
     public static PlayerProgress Instance { get; private set; }
@@ -8,6 +9,7 @@ public class PlayerProgress : MonoBehaviour {
     public bool HasSword { get; private set; } = false;
     public bool HasDragonClaw { get; private set; } = false;
     public bool IsArenaCleared { get; private set; } = false;
+    public bool IsStage1Cleared { get; private set; } = false;
 
     public event Action OnSwordObtained;
 
@@ -48,26 +50,22 @@ public class PlayerProgress : MonoBehaviour {
         SpawnPointID = spawnPointID;
     }
 
-    // --- ¿–≈Õ¿ ---
     public void SetArenaCleared() {
         if (IsArenaCleared) return;
         IsArenaCleared = true;
         SaveSystem.SaveGame();
     }
 
-    // --- ”Õ»◊“Œ∆≈ÕÕ€≈ Œ¡⁄≈ “€ ---
     public bool IsObjectDestroyed(string id) => _destroyedObjects.Contains(id);
     public void RegisterDestroyedObject(string id) {
         if (!_destroyedObjects.Contains(id)) { _destroyedObjects.Add(id); SaveSystem.SaveGame(); }
     }
 
-    // --- ”¡»“€≈ ¡Œ——€ ---
     public bool IsBossDefeated(string bossID) => _defeatedBosses.Contains(bossID);
     public void RegisterBossDefeated(string bossID) {
         if (!_defeatedBosses.Contains(bossID)) { _defeatedBosses.Add(bossID); SaveSystem.SaveGame(); }
     }
 
-    // --- œ–Œ—À”ÿ¿ÕÕ€≈ ƒ»¿ÀŒ√» ---
     public bool IsDialogueCompleted(string dialogueID) => _completedDialogues.Contains(dialogueID);
     public void RegisterDialogueCompleted(string dialogueID) {
         if (!_completedDialogues.Contains(dialogueID)) {
@@ -76,7 +74,6 @@ public class PlayerProgress : MonoBehaviour {
         }
     }
 
-    // --- —œŒ—Œ¡ÕŒ—“» ¡»ﬁ ---
     public void UnlockAbility(string abilityID) {
         if (!_unlockedAbilities.Contains(abilityID)) {
             _unlockedAbilities.Add(abilityID);
@@ -91,11 +88,16 @@ public class PlayerProgress : MonoBehaviour {
 
     public bool IsAbilityUnlocked(string abilityID) => _unlockedAbilities.Contains(abilityID);
 
-    // --- œŒ«»÷»ﬂ »√–Œ ¿ ---
     public void SetPlayerPosition(Vector3 position, Quaternion rotation) {
         _savedPlayerPosition = position;
         _savedPlayerRotation = rotation;
         _hasSavedPosition = true;
+    }
+
+    public void SetStage1Cleared() {
+        if (IsStage1Cleared) return;
+        IsStage1Cleared = true;
+        SaveSystem.SaveGame();
     }
 
     public bool TryGetPlayerPosition(out Vector3 position, out Quaternion rotation) {
@@ -104,13 +106,12 @@ public class PlayerProgress : MonoBehaviour {
         return _hasSavedPosition;
     }
 
-    // --- —Œ’–¿Õ≈Õ»≈ / «¿√–”« ¿ ---
     public GameData GetSaveData() {
         GameData data = new GameData();
         data.hasSword = HasSword;
         data.hasDragonClaw = HasDragonClaw;
         data.isArenaCleared = IsArenaCleared;
-        data.currentSceneName = UnityEngine.SceneManagement.SceneManager.GetActiveScene().name;
+        data.currentSceneName = SceneManager.GetActiveScene().name;
 
         data.destroyedObjectIDs = _destroyedObjects;
         data.defeatedBossIDs = _defeatedBosses;
@@ -119,6 +120,7 @@ public class PlayerProgress : MonoBehaviour {
 
         data.currentIslandID = CurrentIslandID;
         data.spawnPointID = SpawnPointID;
+        data.isStage1Cleared = IsStage1Cleared;
 
         if (_hasSavedPosition) {
             data.PlayerPosition = _savedPlayerPosition;
@@ -138,6 +140,7 @@ public class PlayerProgress : MonoBehaviour {
 
         CurrentIslandID = data.currentIslandID;
         SpawnPointID = data.spawnPointID;
+        data.isStage1Cleared = IsStage1Cleared;
 
         if (data.playerPosX != 0f || data.playerPosY != 0f || data.playerPosZ != 0f) {
             _savedPlayerPosition = data.PlayerPosition;
@@ -148,5 +151,24 @@ public class PlayerProgress : MonoBehaviour {
         }
 
         if (HasSword) OnSwordObtained?.Invoke();
+    }
+
+    public void ResetProgress() {
+        HasSword = false;
+        HasDragonClaw = false;
+        IsArenaCleared = false;
+        IsStage1Cleared = false;
+
+        _destroyedObjects.Clear();
+        _defeatedBosses.Clear();
+        _completedDialogues.Clear();
+        _unlockedAbilities.Clear();
+
+        _hasSavedPosition = false;
+        _savedPlayerPosition = Vector3.zero;
+        _savedPlayerRotation = Quaternion.identity;
+
+        CurrentIslandID = "Island_01";
+        SpawnPointID = "Start";
     }
 }

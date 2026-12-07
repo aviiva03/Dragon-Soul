@@ -12,7 +12,12 @@ public class GameManager : MonoBehaviour {
     [Header("Respawn Settings")]
     [SerializeField] private Transform _defaultRespawnPoint;
     [SerializeField] private GameTextsData _textsData;
+
+    [Header("Island Settings")]
+    [Tooltip("Точка, куда игрок телепортируется при прибытии на новый остров")]
     [SerializeField] private Transform _islandArrivalPoint;
+    [Tooltip("Имя ПЕРВОЙ сцены игры (чтобы не телепортировать при старте)")]
+    [SerializeField] private string _firstSceneName = "Temple";
 
     private Transform _currentRespawnPoint;
 
@@ -34,23 +39,16 @@ public class GameManager : MonoBehaviour {
         }
 
         if (PlayerProgress.Instance != null) {
-            // Если это НЕ первый остров (Рубиновый), и игрок только что приплыл, 
-            // ставим его на точку прибытия.
-            if (SceneManager.GetActiveScene().name != "Temple") // Имя твоей первой сцены
-            {
-                if (_islandArrivalPoint != null) {
-                    TeleportPlayer(_islandArrivalPoint.position, _islandArrivalPoint.rotation);
-                    // Сохраняем эту точку как чекпоинт
-                    PlayerProgress.Instance.SetPlayerPosition(_islandArrivalPoint.position, _islandArrivalPoint.rotation);
-                    return;
-                }
+            if (SceneManager.GetActiveScene().name != _firstSceneName && _islandArrivalPoint != null) {
+                TeleportUtils.Teleport(_player, _islandArrivalPoint.position, _islandArrivalPoint.rotation);
+                PlayerProgress.Instance.SetPlayerPosition(_islandArrivalPoint.position, _islandArrivalPoint.rotation);
+                return;
             }
 
-            // Если есть сейв — ставим на сохраненную позицию
             if (PlayerProgress.Instance.TryGetPlayerPosition(out Vector3 pos, out Quaternion rot)) {
-                TeleportPlayer(pos, rot);
-            } else {
-                TeleportPlayer(_defaultRespawnPoint.position, _defaultRespawnPoint.rotation);
+                TeleportUtils.Teleport(_player, pos, rot);
+            } else if (_defaultRespawnPoint != null) {
+                TeleportUtils.Teleport(_player, _defaultRespawnPoint.position, _defaultRespawnPoint.rotation);
             }
         }
     }
@@ -103,7 +101,7 @@ public class GameManager : MonoBehaviour {
     }
 
     private void TeleportAndRevive(Vector3 position, Quaternion rotation) {
-        TeleportPlayer(position, rotation);
+        TeleportUtils.Teleport(_player, position, rotation);
 
         var health = _player.GetComponent<Health>();
         if (health != null) health.Revive();
@@ -123,16 +121,6 @@ public class GameManager : MonoBehaviour {
         if (animator != null) animator.enabled = true;
 
         OnPlayerRespawn?.Invoke();
-    }
-
-    private void TeleportPlayer(Vector3 position, Quaternion rotation) {
-        var cc = _player.GetComponent<CharacterController>();
-        if (cc != null) cc.enabled = false;
-
-        _player.position = position;
-        _player.rotation = rotation;
-
-        if (cc != null) cc.enabled = true;
     }
 
     public void SavePlayerLocation() {

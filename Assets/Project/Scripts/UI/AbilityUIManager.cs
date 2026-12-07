@@ -1,4 +1,3 @@
-using System.Collections.Generic;
 using UnityEngine;
 
 public class AbilityUIManager : MonoBehaviour {
@@ -15,12 +14,10 @@ public class AbilityUIManager : MonoBehaviour {
     }
 
     public void RefreshUI() {
-        // Очищаем старые иконки
-        foreach (Transform child in _container) {
-            Destroy(child.gameObject);
+        for (int i = _container.childCount - 1; i >= 0; i--) {
+            Destroy(_container.GetChild(i).gameObject);
         }
 
-        // Создаем новые для всех открытых способностей
         if (_abilityManager != null) {
             foreach (var ability in _abilityManager.UnlockedAbilities) {
                 GameObject slotObj = Instantiate(_slotPrefab, _container);

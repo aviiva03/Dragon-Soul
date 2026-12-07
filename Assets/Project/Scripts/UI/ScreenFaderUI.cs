@@ -14,8 +14,11 @@ public class ScreenFaderUI : MonoBehaviour {
     [SerializeField] private float _holdDuration = 1.0f;
 
     private void Awake() {
-        if (Instance != null && Instance != this) Destroy(gameObject);
-        else Instance = this;
+        if (Instance != null && Instance != this) {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
 
         if (_canvasGroup != null) _canvasGroup.alpha = 0f;
         if (_text != null) _text.gameObject.SetActive(false);
@@ -27,7 +30,7 @@ public class ScreenFaderUI : MonoBehaviour {
     }
 
     private IEnumerator FadeRoutine(string text, Action onScreenFullyBlack) {
-        yield return FadeAlpha(0f, 1f, _fadeDuration);
+        yield return UIFader.Fade(_canvasGroup, 0f, 1f, _fadeDuration);
 
         if (!string.IsNullOrEmpty(text) && _text != null) {
             _text.text = text;
@@ -40,16 +43,6 @@ public class ScreenFaderUI : MonoBehaviour {
 
         if (_text != null) _text.gameObject.SetActive(false);
 
-        yield return FadeAlpha(1f, 0f, _fadeDuration);
-    }
-
-    private IEnumerator FadeAlpha(float from, float to, float duration) {
-        float elapsed = 0f;
-        while (elapsed < duration) {
-            elapsed += Time.unscaledDeltaTime;
-            _canvasGroup.alpha = Mathf.Lerp(from, to, elapsed / duration);
-            yield return null;
-        }
-        _canvasGroup.alpha = to;
+        yield return UIFader.Fade(_canvasGroup, 1f, 0f, _fadeDuration);
     }
 }

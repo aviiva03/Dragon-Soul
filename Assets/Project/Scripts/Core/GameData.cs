@@ -17,6 +17,7 @@ public class GameData {
 
     public string currentIslandID;
     public string spawnPointID;
+    public bool isStage1Cleared;
 
     public List<string> destroyedObjectIDs = new List<string>();
     public List<string> defeatedBossIDs = new List<string>();

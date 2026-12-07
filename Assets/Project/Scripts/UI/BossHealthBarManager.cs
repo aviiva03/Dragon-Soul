@@ -7,7 +7,6 @@ public class BossHealthBarManager : MonoBehaviour {
     [Header("UI References")]
     [SerializeField] private Transform _container;
     [SerializeField] private GameObject _healthBarPrefab;
-    [SerializeField] private float _showDistance = 15f;
 
     private Transform _playerTransform;
     private List<BossHealthBarUI> _activeBars = new List<BossHealthBarUI>();
@@ -29,7 +28,6 @@ public class BossHealthBarManager : MonoBehaviour {
         BossHealthBarUI barUI = barObj.GetComponent<BossHealthBarUI>();
 
         if (barUI != null) {
-            // Передаем Transform босса (компонент Health висит на нем же)
             barUI.Setup(bossHealth, bossName, bossHealth.transform, _playerTransform);
             _activeBars.Add(barUI);
         }

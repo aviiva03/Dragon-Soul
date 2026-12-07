@@ -17,27 +17,23 @@ public class Sword : MonoBehaviour {
 
     private Coroutine _sheathRoutine;
     private bool _isInHand = false;
-    private bool _hasSword = false; // Есть ли меч у игрока
+    private bool _hasSword = false;
 
     private void Start() {
-        // Проверяем прогресс: если меч еще не получен — полностью скрываем его
         if (PlayerProgress.Instance != null && !PlayerProgress.Instance.HasSword) {
             gameObject.SetActive(false);
             _hasSword = false;
             return;
         }
 
-        // Если меч уже есть (загрузились с сейва) — ставим за спину
         _hasSword = true;
         EquipSword();
     }
 
-    // Вызывается, когда мы получаем меч (из кат-сцены)
     public void ShowOnPickup() {
         _hasSword = true;
-        gameObject.SetActive(true); // Включаем объект
+        gameObject.SetActive(true);
 
-        // Сначала появляется в руке
         Appear();
         AttackFinished();
     }
@@ -53,7 +49,7 @@ public class Sword : MonoBehaviour {
     }
 
     public void Appear() {
-        if (!_hasSword) return; // Если меча нет, ничего не делаем
+        if (!_hasSword) return;
 
         if (_sheathRoutine != null) StopCoroutine(_sheathRoutine);
 

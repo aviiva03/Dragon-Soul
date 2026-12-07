@@ -24,7 +24,6 @@ public class Checkpoint : MonoBehaviour {
 
             // 3. Сохраняем позицию
             GameManager.Instance.SavePlayerLocation();
-            Debug.Log($"[Checkpoint] Игра сохранена на чекпоинте {_checkpointID}");
 
             // 4. Отключаем коллайдер
             GetComponent<Collider>().enabled = false;

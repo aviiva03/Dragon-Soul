@@ -75,13 +75,9 @@ public class PlayerHeavyAttackState : PlayerState {
         if (Controller.Sword != null) Controller.Sword.AttackFinished();
         Controller.CanMove = true;
         Controller.CanRotate = true;
-
-        // опхмсдхрекэмн яапюяшбюел яйнпнярэ б юмхлюрнпе, врнаш ме аефюк мю леяре
-        Controller.Animator.SetSpeed(0f);
     }
 
     private void PerformHitCheck() {
-        // оепедюел пюдхся хг STATS!
         Controller.Hitbox.Activate(Stats.HeavyAttackDamage, Controller.transform.forward, Stats.HeavyAttackHitboxRadius);
     }
 

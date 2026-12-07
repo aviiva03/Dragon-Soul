@@ -1220,6 +1220,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   _deleteSaveNow: 0
+  _firstSceneName: "\u0418\u0437\u0443\u043C\u0440\u0443\u0434\u043D\u044B\u0439
+    \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A"
 --- !u!4 &289761018 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 1307812564205306933, guid: 6e2c33b8706ff53439aa3e4e910db1d4,
@@ -2934,7 +2936,7 @@ GameObject:
   - component: {fileID: 438727351}
   - component: {fileID: 438727350}
   m_Layer: 8
-  m_Name: GameObject
+  m_Name: Bridge trigger
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -3183,6 +3185,7 @@ MonoBehaviour:
   _bossIDs:
   - Boss_01
   - Boss_02
+  _bridgeTrigger: {fileID: 438727348}
 --- !u!1001 &461785816
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3271,6 +3274,7 @@ GameObject:
   - component: {fileID: 471132666}
   - component: {fileID: 471132669}
   - component: {fileID: 471132667}
+  - component: {fileID: 471132670}
   m_Layer: 0
   m_Name: Managers
   m_TagString: Untagged
@@ -3322,6 +3326,24 @@ MonoBehaviour:
   _defaultRespawnPoint: {fileID: 1532382238}
   _textsData: {fileID: 11400000, guid: bd73eb824ea81f54b981d0547ed4c24d, type: 2}
   _islandArrivalPoint: {fileID: 0}
+  _firstSceneName: "\u0418\u0437\u0443\u043C\u0440\u0443\u0434\u043D\u044B\u0439
+    \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A"
+--- !u!114 &471132670
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 471132665}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7f9c2b21ef7a9804b913c4e8fe148941, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  _playerCamera: {fileID: 1679456996}
+  _playerPriority: 10
+  _dialoguePriority: 100
+  _inactivePriority: 0
 --- !u!1 &478216454
 GameObject:
   m_ObjectHideFlags: 0
@@ -5228,6 +5250,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7187745378867821095, guid: c1f9d74c8cad87941ae4dfcef4267661,
         type: 3}
+      propertyPath: m_DefaultBlend.m_Time
+      value: 2.5
+      objectReference: {fileID: 0}
+    - target: {fileID: 7187745378867821095, guid: c1f9d74c8cad87941ae4dfcef4267661,
+        type: 3}
       propertyPath: m_DefaultBlend.m_Style
       value: 6
       objectReference: {fileID: 0}
@@ -5239,7 +5266,7 @@ PrefabInstance:
     - target: {fileID: 7608306486110166490, guid: c1f9d74c8cad87941ae4dfcef4267661,
         type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0.018141527
+      value: 0.018141516
       objectReference: {fileID: 0}
     - target: {fileID: 7608306486110166490, guid: c1f9d74c8cad87941ae4dfcef4267661,
         type: 3}
@@ -5249,7 +5276,7 @@ PrefabInstance:
     - target: {fileID: 7608306486110166490, guid: c1f9d74c8cad87941ae4dfcef4267661,
         type: 3}
       propertyPath: m_LocalRotation.z
-      value: -0.0046988446
+      value: -0.004698842
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -6749,7 +6776,6 @@ MonoBehaviour:
   _container: {fileID: 965637976}
   _healthBarPrefab: {fileID: 1564146713580641047, guid: c1bef55bd03880e4d8afb6c6df7c92bd,
     type: 3}
-  _showDistance: 15
 --- !u!1 &914205564
 GameObject:
   m_ObjectHideFlags: 0
@@ -7449,7 +7475,7 @@ GameObject:
   - component: {fileID: 1077736168}
   - component: {fileID: 1077736167}
   m_Layer: 0
-  m_Name: DialogueVCam
+  m_Name: DialogueVCam (2)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -7800,7 +7826,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1104128626}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7c0422543ff3aa648a63000ca4990966, type: 3}
   m_Name: 
@@ -8928,7 +8954,7 @@ MonoBehaviour:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 1243176338}
-  m_Enabled: 1
+  m_Enabled: 0
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: f2ad02880ccd41d4d85279dd8881ee8e, type: 3}
   m_Name: 
@@ -9164,7 +9190,7 @@ GameObject:
   - component: {fileID: 1286411663}
   - component: {fileID: 1286411664}
   m_Layer: 0
-  m_Name: DialogueVCam
+  m_Name: DialogueVCam (4)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -10465,7 +10491,7 @@ GameObject:
   - component: {fileID: 1463518344}
   - component: {fileID: 1463518343}
   m_Layer: 0
-  m_Name: DialogueVCam
+  m_Name: DialogueVCam (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

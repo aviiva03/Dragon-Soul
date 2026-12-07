@@ -8,17 +8,22 @@ public class InteractionPromptUI : MonoBehaviour {
     [SerializeField] private TMP_Text _promptText;
 
     private void Awake() {
-        if (Instance != null && Instance != this) Destroy(gameObject);
-        else Instance = this;
+        if (Instance != null && Instance != this) {
+            Destroy(gameObject);
+            return;
+        }
+        Instance = this;
         Hide();
     }
 
     public void Show(string text) {
+        if (_promptPanel == null || _promptText == null) return;
         _promptText.text = $"[F] {text}";
         _promptPanel.SetActive(true);
     }
 
     public void Hide() {
+        if (_promptPanel == null) return;
         _promptPanel.SetActive(false);
     }
 }

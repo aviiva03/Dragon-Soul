@@ -15,7 +15,7 @@ public class PlayerInteractor : MonoBehaviour {
     private void Update() {
         FindInteractable();
 
-        if (_currentInteractable != null && _controller != null && _controller.WantsToInteract) {
+        if (_currentInteractable != null && _controller != null && _controller.ConsumeInteract()) {
             _currentInteractable.Interact();
 
             if (InteractionPromptUI.Instance != null)

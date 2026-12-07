@@ -29,13 +29,7 @@ public class SwordShardsAction : InteractAction {
     [SerializeField] private float _fadeTime = 1f;
     [SerializeField] private float _titleHoldTime = 2f;
 
-    private bool _isPlaying = false;
-    private CinemachineBrain _brain;
-
     public override void Execute() {
-        if (_isPlaying) return;
-        _isPlaying = true;
-
         PlayerController player = FindObjectOfType<PlayerController>();
 
         if (player != null) {
@@ -43,11 +37,7 @@ public class SwordShardsAction : InteractAction {
             player.enabled = false;
         }
 
-        if (Camera.main != null) _brain = Camera.main.GetComponent<CinemachineBrain>();
-
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-
+        CursorUtils.Lock();
         StartCoroutine(CinematicSequence(player));
     }
 
@@ -57,8 +47,8 @@ public class SwordShardsAction : InteractAction {
         if (_hudGroup != null) _hudGroup.alpha = 0f;
         if (_abilityBarUI != null) _abilityBarUI.SetActive(false);
 
-        // 1. Затемняем экран
-        yield return FadeUI(_fadeGroup, 0f, 1f, _fadeTime);
+        // 1. Затемняем экран перед переходом в прошлое
+        yield return UIFader.Fade(_fadeGroup, 0f, 1f, _fadeTime);
 
         if (_pastSceneRoot != null) _pastSceneRoot.SetActive(true);
         if (_wholeSwordModel != null) _wholeSwordModel.SetActive(true);
@@ -69,25 +59,22 @@ public class SwordShardsAction : InteractAction {
             _filterGroup.alpha = 1f;
         }
 
-        // Включаем камеру прошлого
-        if (DialogueCameraController.Instance != null) {
-            DialogueCameraController.Instance.SetCameraInstant(_pastCamera);
+        // Переключаем камеру (под черным экраном)
+        if (CameraManager.Instance != null && _pastCamera != null) {
+            CameraManager.Instance.EnterDialogueMode(_pastCamera);
         }
 
         yield return null;
 
-        // --- ВОТ ГЛАВНОЕ: ОТКЛЮЧАЕМ BRAIN, ЧТОБЫ ОН НЕ ДВИГАЛСЯ ---
-        if (_brain != null) _brain.enabled = false;
-
         _titleText.text = "Прошлое...";
         _titleText.gameObject.SetActive(true);
 
-        yield return FadeUI(_fadeGroup, 1f, 0f, _fadeTime);
+        // Открываем экран в прошлом
+        yield return UIFader.Fade(_fadeGroup, 1f, 0f, _fadeTime);
         yield return new WaitForSeconds(_titleHoldTime);
-
         _titleText.gameObject.SetActive(false);
 
-        // 2. Диалог (камера зафиксирована)
+        // 2. Диалог
         TalkingAnimator[] talkers = new TalkingAnimator[] { _fatherAnim, _dashenYoungAnim };
         DialogueManager.Instance.StartCinematicDialogue(_memoryDialogue, talkers);
 
@@ -97,7 +84,7 @@ public class SwordShardsAction : InteractAction {
 
         if (_pastSceneRoot != null) _pastSceneRoot.SetActive(false);
 
-        // 3. Пазл (камера зафиксирована, Brain выключен)
+        // 3. Пазл
         bool puzzleFinished = false;
         if (SwordPuzzleManager.Instance != null) {
             SwordPuzzleManager.Instance.OnPuzzleCompleted += () => puzzleFinished = true;
@@ -110,21 +97,23 @@ public class SwordShardsAction : InteractAction {
             yield return null;
         }
 
-        // 4. Затемняем экран для возврата
-        yield return FadeUI(_fadeGroup, 0f, 1f, _fadeTime);
+        // 4. ЗАТЕМНЯЕМ ЭКРАН ПЕРЕД ВОЗВРАТОМ (Пока камера еще в прошлом!)
+        yield return UIFader.Fade(_fadeGroup, 0f, 1f, _fadeTime);
 
+        // Меняем модели меча и фильтр, пока экран черный
         if (_wholeSwordModel != null) _wholeSwordModel.SetActive(false);
         if (_shardsModel != null) _shardsModel.SetActive(true);
         if (_filterGroup != null) _filterGroup.gameObject.SetActive(false);
 
-        // 5. Включаем Brain обратно и возвращаем камеру
-        if (_brain != null) _brain.enabled = true;
-
-        if (DialogueCameraController.Instance != null) {
-            DialogueCameraController.Instance.ReturnToPlayerCamera(0f);
+        // 5. ВОЗВРАЩАЕМ КАМЕРУ (Экран все еще черный)
+        if (CameraManager.Instance != null) {
+            CameraManager.Instance.ExitDialogueMode();
+            // Ждем, пока Cinemachine сделает свой блендинг. 
+            // Даже если экран черный, ждем это время, чтобы камера успела встать на место.
+            yield return new WaitForSeconds(1.5f);
         }
 
-        // --- НОВОЕ: ВКЛЮЧАЕМ ИГРОКА И ЖДЕМ КАДР ---
+        // Включаем игрока и ждем пару кадров
         SetPlayerVisible(player, true);
         if (player != null) {
             player.enabled = true;
@@ -134,14 +123,14 @@ public class SwordShardsAction : InteractAction {
             }
         }
 
-        yield return null; // Ждем кадр, чтобы камера встала на место и отрендерила игрока
-        yield return null; // Еще один кадр на всякий случай
+        yield return null;
+        yield return null;
 
         _titleText.text = "Возвращение в настоящее...";
         _titleText.gameObject.SetActive(true);
 
-        // 6. Открываем экран (теперь игрок уже виден)
-        yield return FadeUI(_fadeGroup, 1f, 0f, _fadeTime);
+        // 6. ОТКРЫВАЕМ ЭКРАН (Теперь камера уже точно на игроке)
+        yield return UIFader.Fade(_fadeGroup, 1f, 0f, _fadeTime);
         yield return new WaitForSeconds(_titleHoldTime);
 
         _titleText.gameObject.SetActive(false);
@@ -151,8 +140,12 @@ public class SwordShardsAction : InteractAction {
 
         if (PlayerProgress.Instance != null) PlayerProgress.Instance.GiveSword();
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        CursorUtils.Lock();
+
+        // 7. РАЗБЛОКИРУЕМ УПРАВЛЕНИЕ КАМЕРОЙ (Игрок уже всё видит и камера на месте)
+        if (CameraManager.Instance != null) {
+            CameraManager.Instance.UnfreezePlayerInput();
+        }
 
         var interactable = GetComponent<InteractableObject>();
         if (interactable != null) {
@@ -168,16 +161,5 @@ public class SwordShardsAction : InteractAction {
         foreach (var r in renderers) {
             if (r.gameObject.name != "Sword") r.enabled = visible;
         }
-    }
-
-    private IEnumerator FadeUI(CanvasGroup group, float from, float to, float duration) {
-        if (group == null) yield break;
-        float elapsed = 0f;
-        while (elapsed < duration) {
-            elapsed += Time.unscaledDeltaTime;
-            group.alpha = Mathf.Lerp(from, to, elapsed / duration);
-            yield return null;
-        }
-        group.alpha = to;
     }
 }

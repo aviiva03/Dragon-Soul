@@ -21,20 +21,17 @@ public class AbilityManager : MonoBehaviour {
         foreach (var ability in _allAbilities) {
             _cooldowns[ability] = 0f;
 
-            // Загружаем открытые способности из сейва
             if (PlayerProgress.Instance != null && PlayerProgress.Instance.IsAbilityUnlocked(ability.abilityID)) {
                 UnlockedAbilities.Add(ability);
             }
         }
 
-        // Обновляем UI после загрузки
         if (AbilityUIManager.Instance != null) {
             AbilityUIManager.Instance.RefreshUI();
         }
     }
 
     private void Update() {
-        // Обновляем таймеры кулдаунов
         List<AbilityData> keys = new List<AbilityData>(_cooldowns.Keys);
         foreach (var ability in keys) {
             if (_cooldowns[ability] > 0) {

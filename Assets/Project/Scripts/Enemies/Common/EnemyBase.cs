@@ -25,8 +25,6 @@ public abstract class EnemyBase : MonoBehaviour {
 
     protected virtual void Start() {
         if (_player == null) Debug.LogError($"[{name}] _player не назначен!", this);
-        if (_animator == null) Debug.LogError($"[{name}] _animator не назначен!", this);
-        if (_agent == null) Debug.LogError($"[{name}] _agent не назначен!", this);
     }
 
     protected virtual void Update() {
@@ -34,11 +32,7 @@ public abstract class EnemyBase : MonoBehaviour {
     }
 
     public void ChangeState(State newState) {
-        if (newState == null) {
-            Debug.LogError($"[{name}] Попытка переключиться в пустое состояние (null)! Проверь BossController.");
-            return;
-        }
-
+        if (newState == null) return;
         CurrentState?.Exit();
         CurrentState = newState;
         CurrentState.Enter();
@@ -67,10 +61,8 @@ public abstract class EnemyBase : MonoBehaviour {
 
     public void RotateTowardsPlayer(float speed = 10f) {
         if (_player == null) return;
-
         Vector3 dir = _player.position - transform.position;
         dir.y = 0f;
-
         if (dir.sqrMagnitude < 0.01f) return;
 
         Quaternion target = Quaternion.LookRotation(dir);

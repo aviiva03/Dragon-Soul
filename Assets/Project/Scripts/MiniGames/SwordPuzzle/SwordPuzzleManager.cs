@@ -2,7 +2,6 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
-using Cinemachine;
 
 public class SwordPuzzleManager : MonoBehaviour {
     public static SwordPuzzleManager Instance { get; private set; }
@@ -16,9 +15,6 @@ public class SwordPuzzleManager : MonoBehaviour {
     [SerializeField] private Transform _slotsParent;
     [SerializeField] private GameObject _puzzlePanel;
 
-    private CinemachineBrain _brain;
-    private CinemachineFreeLook _playerCamera;
-
     public event Action OnPuzzleCompleted;
 
     private List<PuzzlePiece> _pieces = new List<PuzzlePiece>();
@@ -31,9 +27,6 @@ public class SwordPuzzleManager : MonoBehaviour {
     private void Awake() {
         if (Instance != null && Instance != this) Destroy(gameObject);
         else Instance = this;
-
-        if (Camera.main != null) _brain = Camera.main.GetComponent<CinemachineBrain>();
-        _playerCamera = FindObjectOfType<CinemachineFreeLook>();
     }
 
     private void Start() {
@@ -55,12 +48,7 @@ public class SwordPuzzleManager : MonoBehaviour {
 
         if (_assembledSwordImage != null) _assembledSwordImage.SetActive(false);
 
-        // ЖЕСТКАЯ БЛОКИРОВКА КАМЕРЫ
-        if (_brain != null) _brain.enabled = false;
-        if (_playerCamera != null) _playerCamera.enabled = false;
-
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        CursorUtils.Unlock();
     }
 
     private void Update() {
@@ -104,11 +92,7 @@ public class SwordPuzzleManager : MonoBehaviour {
 
         if (_puzzlePanel != null) _puzzlePanel.SetActive(false);
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
-
-        // Камеру НЕ включаем здесь, её включит SwordShardsAction (после затемнения экрана)
-        // Но чтобы камера не дергалась, мы её оставляем выключенной.
+        CursorUtils.Lock();
 
         OnPuzzleCompleted?.Invoke();
     }

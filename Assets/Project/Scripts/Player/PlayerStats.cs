@@ -67,7 +67,6 @@ public class PlayerStats : ScriptableObject {
     [Tooltip("Радиус хитбокса тяжёлой атаки")]
     public float HeavyAttackHitboxRadius = 1.5f;
 
-    // ---- Runtime ----
     [System.NonSerialized] public float CurrentStamina;
     [System.NonSerialized] public float LastStaminaUseTime;
 

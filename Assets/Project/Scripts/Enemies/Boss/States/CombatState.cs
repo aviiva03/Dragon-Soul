@@ -35,12 +35,10 @@ public class CombatState : State {
 
         _currentCombo = null;
         _stepIndex = 0;
-
         EnterManaging();
     }
 
     public override void Update() {
-        // Если потеряли игрока — уходим в Dormant
         if (_boss.DistanceToPlayer() > _boss.LoseSightRange || !_boss.CanSeePlayer()) {
             _boss.AttackSelector.ResetLastSelected();
             _boss.ToDormant();
@@ -71,7 +69,6 @@ public class CombatState : State {
         _boss.RotateTowardsPlayer(12f);
         float distance = _boss.DistanceToPlayer();
 
-        // Если можем атаковать — атакуем!
         if (_boss.CanAttack()) {
             ComboData combo = _boss.AttackSelector.SelectCombo(distance);
             if (combo != null) {
@@ -80,12 +77,9 @@ public class CombatState : State {
             }
         }
 
-        // Если игрок далеко — подходим
         if (distance > _boss.PreferredDistance + _boss.DistanceTolerance) {
             EnterApproaching();
-        }
-        // Если близко, но не атакуем (кулдаун) — кружим
-        else if (distance <= _boss.PreferredDistance + _boss.DistanceTolerance) {
+        } else {
             EnterStrafing();
         }
     }
@@ -118,7 +112,7 @@ public class CombatState : State {
     private void EnterStrafing() {
         _phase = Phase.Strafing;
         _strafeTimer = 0f;
-        _boss.Agent.speed = _boss.GetCurrentSpeed() * 0.5f; // Медленно кружит
+        _boss.Agent.speed = _boss.GetCurrentSpeed() * 0.5f;
         PickNewStrafeTarget();
     }
 
@@ -126,7 +120,6 @@ public class CombatState : State {
         _boss.RotateTowardsPlayer(12f);
         float distance = _boss.DistanceToPlayer();
 
-        // Если кулдаун прошел — прерываем кружение и атакуем!
         if (_boss.CanAttack()) {
             ComboData combo = _boss.AttackSelector.SelectCombo(distance);
             if (combo != null) {
@@ -137,7 +130,6 @@ public class CombatState : State {
 
         _strafeTimer += Time.deltaTime;
 
-        // Если долго кружим — меняем точку
         if (_strafeTimer >= StrafeDuration) {
             PickNewStrafeTarget();
         }
@@ -147,7 +139,6 @@ public class CombatState : State {
 
     private void PickNewStrafeTarget() {
         _strafeTimer = 0f;
-        // Кружим на очень близком расстоянии (PreferredDistance)
         float angle = Random.Range(0f, 360f) * Mathf.Deg2Rad;
         Vector3 offset = new Vector3(Mathf.Sin(angle), 0f, Mathf.Cos(angle));
         offset *= _boss.PreferredDistance;
@@ -163,18 +154,9 @@ public class CombatState : State {
     }
 
     private void HandleHitMoment() {
-        if (!IsPlayerInAttackZone(CurrentStep)) return;
+        if (!CombatUtils.IsPlayerInAttackZone(_boss.transform, _boss.Player, CurrentStep)) return;
         if (_boss.Player.TryGetComponent(out IDamageable target))
             target.TakeDamage(CurrentStep.damage, _boss.Player.position);
-    }
-
-    private bool IsPlayerInAttackZone(AttackData data) {
-        Vector3 toPlayer = _boss.Player.position - _boss.transform.position;
-        toPlayer.y = 0f;
-        if (toPlayer.magnitude > data.range) return false;
-        if (data.hitAngle >= 360f) return true;
-        float angle = Vector3.Angle(_boss.transform.forward, toPlayer);
-        return angle <= data.hitAngle * 0.5f;
     }
 
     private void HandleAttackFinished() {
@@ -192,7 +174,6 @@ public class CombatState : State {
         _repositionTimer = 0f;
         _boss.Agent.speed = _boss.GetCurrentSpeed();
 
-        // Отходим на полшага (0.5 метра), чтобы дать игроку окно
         Vector3 away = (_boss.transform.position - _boss.Player.position).normalized;
         away.y = 0f;
         Vector3 target = _boss.transform.position + away * 0.5f;

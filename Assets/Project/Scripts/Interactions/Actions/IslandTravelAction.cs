@@ -36,8 +36,11 @@ public class IslandTravelAction : InteractAction {
         }
 
         // 4. Загружаем сцену
-        Debug.Log($"[Travel] Загрузка сцены: {_travelData.sceneName}");
-        SceneManager.LoadScene(_travelData.sceneName);
+        if (!string.IsNullOrEmpty(_travelData.sceneName)) {
+            SceneManager.LoadScene(_travelData.sceneName);
+        } else {
+            Debug.LogError("[Travel] Имя сцены пустое!");
+        }
     }
 
     private IEnumerator FadeUI(float from, float to, float duration) {

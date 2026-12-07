@@ -12,7 +12,7 @@ public class DialogueManager : MonoBehaviour {
 
     [Header("Settings")]
     [SerializeField] private float _hudFadeDuration = 0.3f;
-    [SerializeField] private float _cameraBlendTime = 1.0f;
+    [SerializeField] private float _cameraBlendTime = 1.5f; // Время ожидания, пока камера долетит
 
     public bool IsDialogueActive { get; private set; }
 
@@ -39,36 +39,26 @@ public class DialogueManager : MonoBehaviour {
             _playerController.enabled = false;
         }
 
-        // Телепорт игрока
         Vector3 originalPosition = Vector3.zero;
         Quaternion originalRotation = Quaternion.identity;
-        CharacterController cc = null;
 
         if (isStandardDialogue && playerTeleportPoint != null && _playerController != null) {
             originalPosition = _playerController.transform.position;
             originalRotation = _playerController.transform.rotation;
-
-            cc = _playerController.GetComponent<CharacterController>();
-            if (cc != null) cc.enabled = false;
-
-            _playerController.transform.position = playerTeleportPoint.position;
-            _playerController.transform.rotation = playerTeleportPoint.rotation;
-
-            if (cc != null) cc.enabled = true;
+            TeleportUtils.Teleport(_playerController.transform, playerTeleportPoint.position, playerTeleportPoint.rotation);
         }
 
         if (isStandardDialogue) {
-            yield return FadeHUD(1f, 0f, _hudFadeDuration);
+            yield return UIFader.Fade(_hudCanvasGroup, 1f, 0f, _hudFadeDuration);
         }
 
-        Cursor.lockState = CursorLockMode.None;
-        Cursor.visible = true;
+        CursorUtils.Unlock();
 
-        // ПЕРЕКЛЮЧАЕМ КАМЕРУ (только через контроллер!)
+        // ПЕРЕКЛЮЧАЕМ КАМЕРУ
         CinemachineVirtualCamera currentCamera = dialogueCamera;
-
-        if (currentCamera != null && DialogueCameraController.Instance != null) {
-            DialogueCameraController.Instance.SwitchToDialogueCamera(currentCamera, _cameraBlendTime);
+        if (isStandardDialogue && currentCamera != null && CameraManager.Instance != null) {
+            CameraManager.Instance.EnterDialogueMode(currentCamera);
+            // Ждем, пока камера долетит (используем время из Cinemachine Brain, либо заданное тут)
             yield return new WaitForSeconds(_cameraBlendTime);
         }
 
@@ -78,36 +68,10 @@ public class DialogueManager : MonoBehaviour {
             DialogueNode node = dialogue.GetNode(currentNodeId);
             if (node == null) break;
 
-            // Смена камеры по имени (тоже только через контроллер)
-            if (!string.IsNullOrEmpty(node.overrideCameraName)) {
-                GameObject camObj = GameObject.Find(node.overrideCameraName);
-                if (camObj != null) {
-                    CinemachineVirtualCamera newCam = camObj.GetComponent<CinemachineVirtualCamera>();
-                    if (newCam != null && newCam != currentCamera) {
-                        currentCamera = newCam;
-                        DialogueCameraController.Instance.SwitchToDialogueCamera(currentCamera, _cameraBlendTime);
-                        yield return new WaitForSeconds(_cameraBlendTime);
-                    }
-                }
-            } else if (string.IsNullOrEmpty(node.overrideCameraName) && currentCamera != dialogueCamera && dialogueCamera != null) {
-                currentCamera = dialogueCamera;
-                DialogueCameraController.Instance.SwitchToDialogueCamera(currentCamera, _cameraBlendTime);
-                yield return new WaitForSeconds(_cameraBlendTime);
-            }
+            yield return TryChangeCamera(node.overrideCameraName, dialogueCamera, currentCamera);
+            currentCamera = _currentCameraCache;
 
-            // Жестикуляция
-            if (charactersToAnimate != null) {
-                foreach (var character in charactersToAnimate) {
-                    if (character != null) character.StopTalking();
-                }
-                foreach (var character in charactersToAnimate) {
-                    if (character != null && character.CharacterName == node.speakerName) {
-                        character.StartTalking();
-                        break;
-                    }
-                }
-            }
-
+            UpdateGestures(charactersToAnimate, node.speakerName);
             yield return _dialogueUI.ShowNodeRoutine(node);
 
             if (node.choices != null && node.choices.Count > 0) {
@@ -125,26 +89,24 @@ public class DialogueManager : MonoBehaviour {
         }
 
         // ВОЗВРАЩАЕМ КАМЕРУ
-        if (DialogueCameraController.Instance != null) {
-            DialogueCameraController.Instance.ReturnToPlayerCamera(_cameraBlendTime);
+        if (isStandardDialogue && CameraManager.Instance != null) {
+            CameraManager.Instance.ExitDialogueMode();
             yield return new WaitForSeconds(_cameraBlendTime);
+
+            CameraManager.Instance.UnfreezePlayerInput();
         }
 
         if (isStandardDialogue && playerTeleportPoint != null && _playerController != null) {
-            if (cc != null) cc.enabled = false;
-            _playerController.transform.position = originalPosition;
-            _playerController.transform.rotation = originalRotation;
-            if (cc != null) cc.enabled = true;
+            TeleportUtils.Teleport(_playerController.transform, originalPosition, originalRotation);
         }
 
         if (_playerController != null) _playerController.enabled = true;
 
         if (isStandardDialogue) {
-            yield return FadeHUD(0f, 1f, _hudFadeDuration);
+            yield return UIFader.Fade(_hudCanvasGroup, 0f, 1f, _hudFadeDuration);
         }
 
-        Cursor.lockState = CursorLockMode.Locked;
-        Cursor.visible = false;
+        CursorUtils.Lock();
 
         if (!string.IsNullOrEmpty(dialogue.dialogueID) && PlayerProgress.Instance != null) {
             PlayerProgress.Instance.RegisterDialogueCompleted(dialogue.dialogueID);
@@ -154,14 +116,34 @@ public class DialogueManager : MonoBehaviour {
         if (objectToDestroy != null) Destroy(objectToDestroy);
     }
 
-    private IEnumerator FadeHUD(float from, float to, float duration) {
-        if (_hudCanvasGroup == null) yield break;
-        float elapsed = 0f;
-        while (elapsed < duration) {
-            elapsed += Time.unscaledDeltaTime;
-            _hudCanvasGroup.alpha = Mathf.Lerp(from, to, elapsed / duration);
-            yield return null;
+    private CinemachineVirtualCamera _currentCameraCache;
+
+    private IEnumerator TryChangeCamera(string overrideCameraName, CinemachineVirtualCamera defaultCamera, CinemachineVirtualCamera currentCamera) {
+        _currentCameraCache = currentCamera;
+
+        if (string.IsNullOrEmpty(overrideCameraName)) yield break;
+
+        GameObject camObj = GameObject.Find(overrideCameraName);
+        if (camObj != null) {
+            CinemachineVirtualCamera newCam = camObj.GetComponent<CinemachineVirtualCamera>();
+            if (newCam != null && newCam != currentCamera) {
+                _currentCameraCache = newCam;
+                if (CameraManager.Instance != null) CameraManager.Instance.SwitchDialogueCamera(newCam);
+                yield return new WaitForSeconds(_cameraBlendTime);
+            }
         }
-        _hudCanvasGroup.alpha = to;
+    }
+
+    private void UpdateGestures(TalkingAnimator[] characters, string speakerName) {
+        if (characters == null) return;
+        foreach (var character in characters) {
+            if (character != null) character.StopTalking();
+        }
+        foreach (var character in characters) {
+            if (character != null && character.CharacterName == speakerName) {
+                character.StartTalking();
+                break;
+            }
+        }
     }
 }
