@@ -67,6 +67,10 @@ public class PlayerStats : ScriptableObject {
     [Tooltip("Радиус хитбокса тяжёлой атаки")]
     public float HeavyAttackHitboxRadius = 1.5f;
 
+    [Header("Debug")]
+    [Tooltip("Временно включает меч и способности без получения по сюжету (для тестов)")]
+    public bool DebugUnlockSword = false;
+
     [System.NonSerialized] public float CurrentStamina;
     [System.NonSerialized] public float LastStaminaUseTime;
 

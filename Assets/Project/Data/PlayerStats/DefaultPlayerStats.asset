@@ -45,3 +45,4 @@ MonoBehaviour:
   AttackBufferTime: 0.2
   LightAttackHitboxRadius: 1
   HeavyAttackHitboxRadius: 1.5
+  DebugUnlockSword: 1

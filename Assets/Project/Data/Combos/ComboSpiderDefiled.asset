@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 14571eb97b9ecb0449eafef190aa9e28, type: 3}
+  m_Name: ComboSpiderDefiled
+  m_EditorClassIdentifier: 
+  comboName: Spider Defiled
+  steps:
+  - {fileID: 11400000, guid: 8c5c256a7f3874747b03a35f8f5eedb0, type: 2}
+  - {fileID: 11400000, guid: a17900fb12ec14e4fa9de68f462ae2a5, type: 2}
+  betweenStepsDelay: 0.2
+  afterComboDelay: 1
+  preferredDistance: 3

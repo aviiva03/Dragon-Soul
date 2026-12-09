@@ -51,7 +51,10 @@ public class PlayerController : MonoBehaviour {
     public Vector2 MoveInput => _moveInput;
     public bool HasMoveInput => _moveInput.sqrMagnitude > 0.01f;
     public bool IsGrounded { get; private set; }
-    public bool HasSword => PlayerProgress.Instance != null && PlayerProgress.Instance.HasSword;
+    //public bool HasSword => PlayerProgress.Instance != null && PlayerProgress.Instance.HasSword;
+    public bool HasSword =>
+        (_stats != null && _stats.DebugUnlockSword) ||
+        (PlayerProgress.Instance != null && PlayerProgress.Instance.HasSword);
 
     // Проверки действий
     public bool WantsToJump => _jumpPressedThisFrame && _coyoteTimer > 0f;

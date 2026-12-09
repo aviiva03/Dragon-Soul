@@ -19,8 +19,23 @@ public class Sword : MonoBehaviour {
     private bool _isInHand = false;
     private bool _hasSword = false;
 
+    //private void Start() {
+    //    if (PlayerProgress.Instance != null && !PlayerProgress.Instance.HasSword) {
+    //        gameObject.SetActive(false);
+    //        _hasSword = false;
+    //        return;
+    //    }
+
+    //    _hasSword = true;
+    //    EquipSword();
+    //}
+
     private void Start() {
-        if (PlayerProgress.Instance != null && !PlayerProgress.Instance.HasSword) {
+        // Если включен дебаг-режим в PlayerStats, меч всегда доступен
+        PlayerController playerController = GetComponentInParent<PlayerController>();
+        bool debugUnlock = playerController != null && playerController.Stats != null && playerController.Stats.DebugUnlockSword;
+
+        if (PlayerProgress.Instance != null && !PlayerProgress.Instance.HasSword && !debugUnlock) {
             gameObject.SetActive(false);
             _hasSword = false;
             return;
