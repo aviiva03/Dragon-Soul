@@ -48,6 +48,7 @@ public class PlayerProgress : MonoBehaviour {
     public void SetNextIsland(string islandID, string spawnPointID) {
         CurrentIslandID = islandID;
         SpawnPointID = spawnPointID;
+        _hasSavedPosition = false;
     }
 
     public void SetArenaCleared() {
@@ -138,9 +139,9 @@ public class PlayerProgress : MonoBehaviour {
         _completedDialogues = data.completedDialogueIDs ?? new List<string>();
         _unlockedAbilities = data.unlockedAbilityIDs ?? new List<string>();
 
-        CurrentIslandID = data.currentIslandID;
-        SpawnPointID = data.spawnPointID;
-        data.isStage1Cleared = IsStage1Cleared;
+        CurrentIslandID = data.currentIslandID ?? "Island_01";
+        SpawnPointID = data.spawnPointID ?? "Start";
+        IsStage1Cleared = data.isStage1Cleared;
 
         if (data.playerPosX != 0f || data.playerPosY != 0f || data.playerPosZ != 0f) {
             _savedPlayerPosition = data.PlayerPosition;

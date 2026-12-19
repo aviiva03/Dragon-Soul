@@ -11,7 +11,17 @@ public class IslandTravelAction : InteractAction {
     [SerializeField] private CanvasGroup _fadeGroup;
     [SerializeField] private float _fadeTime = 1f;
 
+    private bool _travelStarted;
+
     public override void Execute() {
+        if (_travelStarted) return;
+        if (_travelData == null || string.IsNullOrWhiteSpace(_travelData.sceneName) ||
+            !Application.CanStreamedLevelBeLoaded(_travelData.sceneName)) {
+            Debug.LogError("[Travel] Проверьте данные перехода и список сцен в Build Settings.", this);
+            return;
+        }
+
+        _travelStarted = true;
         StartCoroutine(TravelRoutine());
     }
 
@@ -32,15 +42,11 @@ public class IslandTravelAction : InteractAction {
         if (PlayerProgress.Instance != null) {
             // Запоминаем, куда идем
             PlayerProgress.Instance.SetNextIsland(_travelData.islandID, _travelData.spawnPointID);
-            SaveSystem.SaveGame();
+            SaveSystem.SaveGame(_travelData.sceneName);
         }
 
         // 4. Загружаем сцену
-        if (!string.IsNullOrEmpty(_travelData.sceneName)) {
-            SceneManager.LoadScene(_travelData.sceneName);
-        } else {
-            Debug.LogError("[Travel] Имя сцены пустое!");
-        }
+        SceneManager.LoadScene(_travelData.sceneName);
     }
 
     private IEnumerator FadeUI(float from, float to, float duration) {

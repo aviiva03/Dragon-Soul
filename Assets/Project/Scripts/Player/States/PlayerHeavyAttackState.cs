@@ -71,6 +71,7 @@ public class PlayerHeavyAttackState : PlayerState {
     }
 
     public override void Exit() {
+        Controller.Hitbox?.Deactivate();
         Controller.SetAttacking(false);
         if (Controller.Sword != null) Controller.Sword.AttackFinished();
         Controller.CanMove = true;

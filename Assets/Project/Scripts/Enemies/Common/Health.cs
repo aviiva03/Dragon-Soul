@@ -5,6 +5,7 @@ public class Health : MonoBehaviour, IDamageable {
 
     [SerializeField] private int _maxHealth = 100;
     private int _currentHealth;
+    private PlayerController _player;
 
     public event Action<int, int> OnHealthChanged;
     public event Action OnDied;
@@ -15,6 +16,7 @@ public class Health : MonoBehaviour, IDamageable {
     public int Max => _maxHealth;
 
     private void Awake() {
+        TryGetComponent(out _player);
         _currentHealth = _maxHealth;
     }
 
@@ -25,6 +27,7 @@ public class Health : MonoBehaviour, IDamageable {
     public void TakeDamage(int amount, Vector3 hitPoint) {
         if (!IsAlive) return;
         if (amount <= 0) return;
+        if (_player != null && _player.IsInvulnerable) return;
 
         _currentHealth = Mathf.Max(0, _currentHealth - amount);
         OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
@@ -36,7 +39,7 @@ public class Health : MonoBehaviour, IDamageable {
     }
 
     public void Heal(int amount) {
-        if (!IsAlive) return;
+        if (!IsAlive || amount <= 0) return;
 
         _currentHealth = Mathf.Min(_maxHealth, _currentHealth + amount);
         OnHealthChanged?.Invoke(_currentHealth, _maxHealth);

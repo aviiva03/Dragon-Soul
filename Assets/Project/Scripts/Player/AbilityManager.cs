@@ -41,7 +41,7 @@ public class AbilityManager : MonoBehaviour {
         }
 
         // Читаем ввод из Input System
-        if (Keyboard.current != null) {
+        if (Time.timeScale > 0 && Keyboard.current != null) {
             // Способность Q (Атака Бию)
             if (Keyboard.current.qKey.wasPressedThisFrame) TryUseAbilityByKey("Q");
             // Способность E (Оглушение)
@@ -76,11 +76,15 @@ public class AbilityManager : MonoBehaviour {
             float minDistance = float.MaxValue;
 
             foreach (var col in enemies) {
-                if (col.CompareTag("Enemy")) {
-                    float dist = Vector3.Distance(transform.position, col.transform.position);
+                var enemy = col.GetComponentInParent<EnemyBase>();
+                var target = enemy != null ? enemy.Health : null;
+                if (target == null && col.CompareTag("Enemy")) target = col.GetComponentInParent<Health>();
+                if (enemy is StealthGuardController && PlayerProgress.Instance && !PlayerProgress.Instance.HasSword) continue;
+                if (target != null && target.IsAlive) {
+                    float dist = Vector3.Distance(transform.position, target.transform.position);
                     if (dist < minDistance) {
                         minDistance = dist;
-                        nearestEnemy = col.transform;
+                        nearestEnemy = target.transform;
                     }
                 }
             }

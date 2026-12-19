@@ -18,7 +18,7 @@ public class BiyuAbilityInstance : MonoBehaviour {
         }
 
         // Летим к цели
-        while (Vector3.Distance(transform.position, _target.position) > _data.attackDistance) {
+        while (_target != null && Vector3.Distance(transform.position, _target.position) > _data.attackDistance) {
             if (_target == null) {
                 Destroy(gameObject);
                 yield break;
@@ -31,6 +31,7 @@ public class BiyuAbilityInstance : MonoBehaviour {
         }
 
         // Удар
+        if (!_target) { Destroy(gameObject); yield break; }
         transform.LookAt(new Vector3(_target.position.x, transform.position.y, _target.position.z));
         yield return new WaitForSeconds(0.2f);
 

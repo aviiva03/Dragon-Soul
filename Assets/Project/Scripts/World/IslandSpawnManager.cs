@@ -32,6 +32,9 @@ public class IslandSpawnManager : MonoBehaviour {
             Transform spawn = _spawnPoints.Find(p => p.id == targetID)?.point;
 
             if (spawn != null) {
+                if (GameManager.Instance != null) GameManager.Instance.SetRespawnPoint(spawn);
+                if (GameManager.Instance != null && PlayerProgress.Instance.TryGetPlayerPosition(out _, out _)) return;
+
                 // Телепортируем игрока
                 var cc = player.GetComponent<CharacterController>();
                 if (cc != null) cc.enabled = false;
