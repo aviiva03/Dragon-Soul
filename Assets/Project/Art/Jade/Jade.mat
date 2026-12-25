@@ -23,6 +23,22 @@ Material:
   m_SavedProperties:
     serializedVersion: 3
     m_TexEnvs:
+    - _CliffStone:
+        m_Texture: {fileID: 2800000, guid: 181d1ff6d66e40bdbb9797ba4817867e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RockGrass:
+        m_Texture: {fileID: 2800000, guid: d4bf0dbf37864f1daf0a80b6a454d231, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FoodFlags:
+        m_Texture: {fileID: 2800000, guid: c8ed14327e7d461b91f9e27ee9d9febd, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LanternPaper:
+        m_Texture: {fileID: 2800000, guid: df7ef7849df64151a23bc4a6040783f5, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
     - _NaturalDetail:
         m_Texture: {fileID: 2800000, guid: fdfaa176715e48a6ae01b84a05be245f, type: 3}
         m_Scale: {x: 1, y: 1}

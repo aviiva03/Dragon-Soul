@@ -29,6 +29,7 @@ public class Health : MonoBehaviour, IDamageable {
         if (amount <= 0) return;
         if (_player != null && _player.IsInvulnerable) return;
 
+        if (_player != null && RubyJourney.HasNeedle) amount = Mathf.Max(1, Mathf.RoundToInt(amount * 0.8f));
         _currentHealth = Mathf.Max(0, _currentHealth - amount);
         OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
         OnDamaged?.Invoke(amount, hitPoint);

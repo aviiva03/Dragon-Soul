@@ -73,7 +73,18 @@ public class JadeSecrets : MonoBehaviour {
             clean=progress.IsObjectDestroyed(Seal);
             var old=FindObjectOfType<ChestAction>(true);
             if(old)old.gameObject.SetActive(false);
-            ExtendGrotto();
+            var jade = new Material(Shader.Find("DragonSoul/Jade"));
+            // Reuse the island's stone tile for the road and cavern generated at runtime.
+            foreach (var source in Resources.FindObjectsOfTypeAll<Material>()) {
+                if (source == jade || source.shader != jade.shader || source.name != "Jade") continue;
+                var tile = source.GetTexture("_CliffStone");
+                if (tile != null) {
+                    jade.SetTexture("_CliffStone", tile);
+                    break;
+                }
+            }
+            materials.Add(jade);
+            gameObject.AddComponent<PilgrimRoad>().Build(jade);
             MakeCache(progress.HasDragonClaw);
             MakeMap();
         }
@@ -94,24 +105,6 @@ public class JadeSecrets : MonoBehaviour {
               && h.normal.y>.84f && !Physics.CheckSphere(h.point+Vector3.up,.89f,~0,QueryTriggerInteraction.Ignore))return h.point;
         }
         return center;
-    }
-    void ExtendGrotto(){
-        var rock=Paint(0x474456);
-        var violet=Paint(0x7136ad,.8f);
-        for(int i=0;i<3;i++){
-            Vector3 p=new Vector3(-313-4*i,0,135);
-            Part(transform,p+Vector3.up*8,new Vector3(8,4,22),rock,PrimitiveType.Sphere);
-            for(int side=-1;side<=1;side+=2){
-                var edge=p+Vector3.forward*side*8;
-                if(Physics.CheckSphere(edge+Vector3.up*2,2,~0,QueryTriggerInteraction.Ignore))continue;
-                var pillar=Part(transform,edge+Vector3.up*3,new Vector3(6,11,6),rock,PrimitiveType.Sphere);
-                pillar.gameObject.AddComponent<SphereCollider>();
-                for(int j=-1;j<=1;j++){
-                    var shard=Part(transform,edge+new Vector3(j*.67f,.65f,-side*3),new Vector3(.38f,2.4f+j*.64f,.4f),violet);
-                    shard.Rotate(-side*21,30,j*17);
-                }
-            }
-        }
     }
     void MakeCache(bool opened){
         var wood=Paint(0x5d3229);var brass=Paint(0xc49346);var jade=Paint(0x20665a);
@@ -174,6 +167,19 @@ public class JadeSecrets : MonoBehaviour {
         Stroke(81,52,81,61,5,ink);
         int cx=Mathf.RoundToInt(19+(chest.position.x+356)*1.25f);
         int cy=Mathf.RoundToInt(23+(chest.position.z-100)*1.13f);
+        // The ochre trail ends at the real cache position.
+        Stroke(44,142,cx,cy,2,new Color(.87f,.7f,.4f));
+        for(int j=0;j<3;j++){
+            int y=124+j*15;
+            for(int x=130;x<194;x+=16)
+                Path(new[]{x,y,x+4,y+3,x+8,y,x+12,y-3,x+16,y},1,ink);
+        }
+        // Village roofs on the southern shore.
+        for(int j=0;j<3;j++){
+            int x=212+j*29;
+            Path(new[]{x-8,78,x-8,91,x+8,91,x+8,78,x-8,78},1,ink);
+            Path(new[]{x-13,92,x-7,92,x,100,x+7,92,x+13,92},2,ink);
+        }
         Stroke(cx,cy,cx,cy,10,new Color(.83f,.24f,.08f));
         Stroke(cx,cy,cx,cy,6,new Color(1,.83f,.17f));
         Stroke(cx,cy,cx,cy,3,Color.white);
@@ -181,9 +187,11 @@ public class JadeSecrets : MonoBehaviour {
         var panel=Group("Cave mural",mural);
         var rock=Paint(0x524339);
         Part(panel,new Vector3(0,0,.28f),new Vector3(3.9f,3.2f,.47f),rock);
-        var pigment=Paint(0xffffff,.16f);pigment.mainTexture=map;
+        var pigment=new Material(Resources.Load<Shader>("JadeMural"));
+        materials.Add(pigment);
+        pigment.mainTexture=map;
         Part(panel,Vector3.zero,new Vector3(3.6f,2.88f,1),pigment,PrimitiveType.Quad);
-        var mud=Paint(0xffffff);mud.mainTexture=dirt;mud.SetFloat("_AlphaClip",1);mud.EnableKeyword("_ALPHATEST_ON");
+        var mud=new Material(pigment);materials.Add(mud);mud.mainTexture=dirt;
         cover=Part(panel,Vector3.back*.02f,new Vector3(3.6f,2.88f,1),mud,PrimitiveType.Quad);
         cover.gameObject.SetActive(!clean);
     }
@@ -292,5 +300,3 @@ public class JadeSecrets : MonoBehaviour {
         }
     }
 }
-
-

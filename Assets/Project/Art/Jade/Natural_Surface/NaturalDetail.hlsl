@@ -9,7 +9,9 @@ float JadeNaturalDetail(float3 p, float3 normalOS, float4 data)
     if (dot(data.xyz, data.xyz) < .24 || data.w < .55)
         return 1.0;
     float3 n = normalize(normalOS);
-    if (data.w > 2.5)
+    bool painted = data.w > 7.95 && data.w < 8.05;
+    bool strongTimber = data.w > 9.95 && data.w < 10.05;
+    if (data.w > 2.5 && !painted && !strongTimber)
     {
         float3 w = pow(abs(n), 5.0);
         w /= max(.001, w.x + w.y + w.z);
@@ -35,6 +37,14 @@ float JadeNaturalDetail(float3 p, float3 normalOS, float4 data)
     float3 c = SAMPLE_TEXTURE2D(_NaturalDetail, sampler_NaturalDetail, float2(1.45*r, .29 + atan2(z,x)*.10)).rgb;
     float wood = dot(float3(a.r,b.r,c.r),w);
     float bark = dot(float3(a.g,b.g,c.g),w);
+    if (painted)
+    {
+        float coat = smoothstep(0.18, 0.44, wood);
+        // Subdued, worn pigment: dark directional pores and a faint paint sheen.
+        return 0.88 + coat * 0.12 + (wood - 0.5) * 0.86;
+    }
+    if (strongTimber)
+        return 1.0 + (wood - 0.5) * 0.72;
     return 1.0 + (data.w > 1.5 ? (bark-.5)*.51 : (wood-.5)*.45);
 }
 #endif
