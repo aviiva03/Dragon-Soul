@@ -11,7 +11,10 @@ public class CursorLockManager : MonoBehaviour {
     private void Update() {
         if (DialogueManager.Instance != null && DialogueManager.Instance.IsDialogueActive) return;
 
-        if (SwordPuzzleManager.Instance != null && SwordPuzzleManager.Instance.IsPuzzleActive) {
+        bool puzzleActive = (SwordPuzzleManager.Instance != null && SwordPuzzleManager.Instance.IsPuzzleActive)
+                         || JadeSecrets.Reading;
+
+        if (puzzleActive) {
             CursorUtils.Unlock();
             return;
         }
