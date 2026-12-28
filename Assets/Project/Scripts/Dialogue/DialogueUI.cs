@@ -27,6 +27,9 @@ public class DialogueUI : MonoBehaviour {
     private int _selectedChoiceIndex = -1;
 
     private void Awake() {
+        DialogueFrameGraphic.Attach(_canvasGroup);
+        _speakerNameText.color = new Color(1f, .83f, .45f);
+        _dialogueText.color = new Color(1f, .95f, .83f);
         _canvasGroup.alpha = 0f;
         _choicesContainer.gameObject.SetActive(false);
     }

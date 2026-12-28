@@ -33,7 +33,7 @@ public sealed class RubyJourney : MonoBehaviour {
     void Sync(){
         crystal.gameObject.SetActive(!Got(Main));
         whisker.gameObject.SetActive(!Got(Whisker));
-        fragment.gameObject.SetActive(!Got("Ruby.Shard"));
+        if(fragment)fragment.gameObject.SetActive(false);
         peace.gameObject.SetActive(Got(Cloth));
         needle.SetActive(Got(Cloth)&&!HasNeedle);
         foreach(var a in pauldrons)if(a)a.SetActive(HasNeedle);
@@ -224,10 +224,6 @@ public sealed class RubyJourney : MonoBehaviour {
                 "Ткачиха    Видела его моими глазами? Полотно не спасло его жену. Он вернулся с белым свёртком и спросил, зачем я дала ему надежду.",
                 "Ткачиха    Потом он ополчился на всех, кого я когда-либо исцелила. А я так долго хранила его горе, что скверна добралась и до меня.",
                 "Ткачиха    Дэшэн, я хочу помочь тебе. Возьми мою иглу. Её нить ляжет на твои плечи и примет часть удара.");
-        }else if(!Got("Ruby.Shard")&&Distance(fragment)<3){
-            prompt="E    Осколок воспоминания";
-            if(use)Talk(()=>{Progress.RegisterDialogueCompleted("Ruby.Shard");Sync();Resume();},
-                "Чужой голос    Не выбрасывай шарф. Я зашью дыру, как только ты поправишься. Слышишь меня?");
         }
     }
     IEnumerator Wave(){
@@ -306,9 +302,9 @@ public sealed class RubyJourney : MonoBehaviour {
             Text("Бирюзовая нить   →",640,483,280,36,21,jade);
             Text("Выбирай нить стрелками. В каждом новом ряду челнок меняет направление.",401,538,478,77,18,Color.white);
         }else if(lines!=null){
-            RectFill(177,482,926,190,ink);RectFill(177,482,926,3,gold);
-            Text(lines[page],214,496,852,114,22,Color.white);
-            Text((page+1)+" / "+lines.Length+"      Enter    Продолжить",220,616,840,35,17,gold);
+            DialogueFrameGraphic.Draw(new Rect(177,444,926,242));
+            Text(lines[page],233,488,814,116,22,new Color(1f,.95f,.83f));
+            Text((page+1)+" / "+lines.Length+"      Enter    Продолжить",233,614,814,28,17,gold);
         }else{
             if(boss.gameObject.activeSelf&&boss.Fighting){
                 RectFill(424,24,432,47,ink);
@@ -316,7 +312,7 @@ public sealed class RubyJourney : MonoBehaviour {
                 RectFill(434,58,412f*boss.Life.Current/boss.Life.Max,6,new Color(.89f,.18f,.25f));
             }
             if(prompt!=null||Time.time<noticeUntil){
-                RectFill(214,529,852,87,ink);Text(prompt??notice,237,533,806,79,20,gold);
+                DialogueFrameGraphic.Draw(new Rect(214,510,852,117));Text(prompt??notice,250,533,780,66,20,gold);
             }
             if(Got(Whisker))Text("R   Ус Дракона   "+(readyAt>Time.time?Mathf.CeilToInt(readyAt-Time.time)+" с":"готов"),920,600,310,40,18,jade);
         }

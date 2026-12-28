@@ -17,6 +17,7 @@ public class JadeSecrets : MonoBehaviour {
     string memoryID, mode="", hint="";
     PlayerController player;
     Transform relic, chest, lid, claw;
+    RubyMemoryCocoon rubyCocoon;
     readonly Vector3 mural = new Vector3(-299,1.65f,138.6f);
     readonly List<Material> materials = new List<Material>();
     Texture2D map, dirt;
@@ -88,6 +89,17 @@ public class JadeSecrets : MonoBehaviour {
             MakeCache(progress.HasDragonClaw);
             MakeMap();
         }
+        if(island==1){
+            rubyCocoon=FindObjectOfType<RubyMemoryCocoon>(true);
+            if(!rubyCocoon){Debug.LogError("Ruby temple memory cocoon is missing.");yield break;}
+            if(progress.IsObjectDestroyed(memoryID)){rubyCocoon.SetCollected();yield break;}
+            relic=Group("Remedy",rubyCocoon.RewardPosition);
+            Instantiate(Resources.Load<GameObject>("MemoryVeil/Remedy"),relic,false);
+            var remedyLight=relic.gameObject.AddComponent<Light>();remedyLight.color=new Color(.9f,.24f,.32f);remedyLight.range=3;remedyLight.intensity=1.5f;
+            rubyCocoon.Prepare(relic);
+            yield break;
+        }
+
         if(progress.IsObjectDestroyed(memoryID))yield break;
         while(player && !player.IsGrounded)yield return null;
         if(!player)yield break;
@@ -239,6 +251,11 @@ public class JadeSecrets : MonoBehaviour {
             PlayerProgress.Instance.RegisterDestroyedObject(Seal);
         }
     }
+    private void AdvanceMemory(){
+        if(mode=="memory"&&page==0){page++;return;}
+        if(mode=="memory"){PlayerProgress.Instance.RegisterDestroyedObject(memoryID);if(rubyCocoon)rubyCocoon.SetCollected();Destroy(relic.gameObject);}
+        Close();
+    }
     void LateUpdate(){
         var key=Keyboard.current;var progress=PlayerProgress.Instance;
         if(!player||!progress||key==null){Close();return;}
@@ -246,22 +263,33 @@ public class JadeSecrets : MonoBehaviour {
         if(mode!=""){
             if(key.escapeKey.wasPressedThisFrame||(mode=="map"&&key.mKey.wasPressedThisFrame)){Close();return;}
             if(mode=="map"&&!clean)Wash();
-            if(mode!="map"&&key.spaceKey.wasPressedThisFrame){
-                if(mode=="memory"&&page==0){page++;return;}
-                if(mode=="memory"){progress.RegisterDestroyedObject(memoryID);Destroy(relic.gameObject);}
-                Close();
-            }
+            if(mode!="map"&&key.spaceKey.wasPressedThisFrame)AdvanceMemory();
             return;
         }
         if(!player.enabled||!player.CanMove||Time.timeScale!=1||DialogueManager.Instance&&DialogueManager.Instance.IsDialogueActive)return;
         var pos=player.transform.position+Vector3.up;
+        if(rubyCocoon && relic){
+            float d=Vector3.Distance(pos,rubyCocoon.RewardPosition);
+            if(!rubyCocoon.IsOpen){
+                if(d<2.1f)hint=rubyCocoon.IsOpening?"Кокон раскрывается...":"Прикоснись к кокону";
+                float horizontal=Vector2.Distance(new Vector2(pos.x,pos.z),new Vector2(relic.position.x,relic.position.z));
+                if(horizontal<1.65f && Mathf.Abs(pos.y-relic.position.y)<1.25f && rubyCocoon.BeginOpen())leftMemory=false;
+                return;
+            }
+            if(d>1.85f)leftMemory=true;
+            if(d<1.8f){
+                hint="E   Взять микстуру";
+                if(key.eKey.wasPressedThisFrame || (d<1.65f&&leftMemory)){leftMemory=false;Enter("memory");return;}
+            }
+        }
+
         if(relic){
             relic.Rotate(0,35*Time.deltaTime,0);
             phase+=Time.deltaTime;
             relic.localScale=Vector3.one*(1+.045f*Mathf.Sin(phase*3));
             float distance=Vector3.Distance(pos,relic.position);
-            if(distance>1.55f)leftMemory=true;
-            if(distance<1.1f&&leftMemory){leftMemory=false;Enter("memory");return;}
+            if(!rubyCocoon&&distance>1.55f)leftMemory=true;
+            if(!rubyCocoon&&distance<1.1f&&leftMemory){leftMemory=false;Enter("memory");return;}
         }
         if(!chest)return;
         if(clean&&key.mKey.wasPressedThisFrame){Enter("map");return;}
@@ -294,6 +322,7 @@ public class JadeSecrets : MonoBehaviour {
             Text(clean?"За гротом сверни к роще  ·  M — карта  ·  Esc — закрыть":"Зажми левую кнопку мыши и протри стену  ·  "+Mathf.Min(99,125*cleared/mask.Length)+"%  ·  Esc — выйти",.87f,.11f);
         }else{
             bool story=mode=="memory";
+            DialogueFrameGraphic.Draw(new Rect(w*.10f,h*.08f,w*.80f,h*.84f));
             Text(story?"Осколок памяти   /   "+Memories[island][0]:"Коготь дракона",.15f,.12f);
             Text(story?Memories[island][page+1]:"Q   Призвать Бию в бою\n\nТри секунды враг теряет по 5% максимального здоровья.\nПерезарядка — 10 секунд.",.28f,.42f);
             Text(story&&page==0?"Пробел — дальше":"Пробел — вернуться",.75f,.12f);

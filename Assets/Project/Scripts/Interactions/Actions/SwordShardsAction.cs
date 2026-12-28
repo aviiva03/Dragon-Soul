@@ -116,10 +116,11 @@ public class SwordShardsAction : InteractAction {
             yield return new WaitForSeconds(1.5f);
         }
 
-        // Включаем игрока и ждем пару кадров
+        var collapse = FindObjectOfType<JadeTempleFall>();
         SetPlayerVisible(player, true);
         if (player != null) {
-            player.enabled = true;
+            player.enabled = !collapse;
+            if (collapse) collapse.PrepareLandingSave();
             if (PlayerProgress.Instance != null) PlayerProgress.Instance.GiveSword();
             if (player.Sword != null) {
                 player.Sword.enabled = true;
@@ -139,10 +140,14 @@ public class SwordShardsAction : InteractAction {
 
         _titleText.gameObject.SetActive(false);
 
+        if (collapse && player) {
+            if (_shardsModel && _shardsModel != gameObject) _shardsModel.SetActive(false);
+            yield return collapse.Play(player, _titleText);
+            player.enabled = true;
+        }
+
         if (_hudGroup != null) _hudGroup.alpha = 1f;
         if (_abilityBarUI != null) _abilityBarUI.SetActive(true);
-
-        if (PlayerProgress.Instance != null) PlayerProgress.Instance.GiveSword();
 
         CursorUtils.Lock();
 
