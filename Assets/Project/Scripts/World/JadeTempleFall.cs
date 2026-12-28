@@ -27,8 +27,9 @@ public sealed class JadeTempleFall : MonoBehaviour
         if (!progress || !progress.HasSword || running) yield break;
         HideTemple();
         if (shards) shards.SetActive(false);
-        giant.gameObject.SetActive(!progress.IsBossDefeated("JadeGiant"));
+        giant.gameObject.SetActive(!JadeGiantEntrance.Defeated);
         giant.Pose(1);
+        if (giant.gameObject.activeSelf) giant.Engage();
         var gm = GameManager.Instance;
         if (!gm) yield break;
         gm.SetRespawnPoint(landing);
@@ -179,6 +180,7 @@ public sealed class JadeTempleFall : MonoBehaviour
                 HideTemple();
                 giant.gameObject.SetActive(true);
                 giant.Pose(1);
+                giant.Engage();
                 hero.transform.SetPositionAndRotation(landing.position,landing.rotation);
                 hero.ForceStopForCinematic();
                 if (cc) cc.enabled=true;

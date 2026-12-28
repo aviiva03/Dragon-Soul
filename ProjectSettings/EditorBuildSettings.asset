@@ -13,4 +13,11 @@ EditorBuildSettings:
     path: "Assets/Project/Scenes/\u0420\u0443\u0431\u0438\u043D\u043E\u0432\u044B\u0439
       \u043E\u0441\u0442\u0440\u043E\u0432.unity"
     guid: e2d48030fe08d5441a771ba1dc0a53ae
+  - enabled: 1
+    path: "Assets/Project/Scenes/\u041E\u0441\u0442\u0440\u043E\u0432 \u0413\u0430\u0440\u043C\u043E\u043D\u0438\u0438.unity"
+    guid: f260f33c16fca2b4e9f7a9f109bbd31d
+  - enabled: 1
+    path: "Assets/Project/Scenes/\u0421\u0430\u043F\u0444\u0438\u0440\u043E\u0432\u044B\u0439
+      \u043E\u0441\u0442\u0440\u043E\u0432.unity"
+    guid: 793d623d7aaf3bb42bdb5faf75d8d266
   m_configObjects: {}

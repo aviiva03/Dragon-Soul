@@ -14,14 +14,21 @@ public class GameManager : MonoBehaviour {
     [SerializeField] private GameTextsData _textsData;
 
     [Header("Island Settings")]
-    [Tooltip("Точка, куда игрок телепортируется при прибытии на новый остров")]
+    [Tooltip("пїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ")]
     [SerializeField] private Transform _islandArrivalPoint;
-    [Tooltip("Имя ПЕРВОЙ сцены игры (чтобы не телепортировать при старте)")]
+    [Tooltip("пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ)")]
     [SerializeField] private string _firstSceneName = "Temple";
 
     private Transform _currentRespawnPoint;
 
     public Transform Player => _player;
+    private bool _started;
+    public void BindTraveller(Transform hero) {
+        if (!hero || _player == hero) return;
+        if (_started && _player && _player.TryGetComponent<Health>(out var prior)) prior.OnDied -= HandlePlayerDeath;
+        _player = hero;
+        if (_started && _player.TryGetComponent<Health>(out var current)) current.OnDied += HandlePlayerDeath;
+    }
 
     public event Action OnPlayerDetected;
     public event Action OnPlayerRespawn;
@@ -33,6 +40,7 @@ public class GameManager : MonoBehaviour {
     }
 
     private void Start() {
+        _started = true;
         if (_player != null) {
             var health = _player.GetComponent<Health>();
             if (health != null) health.OnDied += HandlePlayerDeath;
@@ -61,7 +69,7 @@ public class GameManager : MonoBehaviour {
     }
 
     private void HandlePlayerDeath() {
-        string text = _textsData != null ? _textsData.DeathText : "ВЫ ПОГИБЛИ";
+        string text = _textsData != null ? _textsData.DeathText : "пїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ";
         RespawnPlayer(text);
     }
 
@@ -70,12 +78,12 @@ public class GameManager : MonoBehaviour {
     }
 
     public void RespawnFromFall() {
-        string text = _textsData != null ? _textsData.FallText : "ПАДЕНИЕ В БЕЗДНУ";
+        string text = _textsData != null ? _textsData.FallText : "пїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅ пїЅпїЅпїЅпїЅпїЅпїЅ";
         RespawnPlayer(text);
     }
 
     public void RespawnFromStealth() {
-        string text = _textsData != null ? _textsData.DetectedText : "ВАС ЗАМЕТИЛИ!";
+        string text = _textsData != null ? _textsData.DetectedText : "пїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ!";
         RespawnPlayer(text);
     }
 
@@ -85,7 +93,7 @@ public class GameManager : MonoBehaviour {
         OnPlayerDetected?.Invoke();
 
         if (fadeText == null) {
-            fadeText = _textsData != null ? _textsData.DefaultRespawnText : "ВОЗВРАЩЕНИЕ...";
+            fadeText = _textsData != null ? _textsData.DefaultRespawnText : "пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ...";
         }
 
         var movement = _player.GetComponent<PlayerController>();
