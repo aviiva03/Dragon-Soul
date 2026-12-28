@@ -1116,7 +1116,7 @@ GameObject:
   - component: {fileID: 37456023}
   - component: {fileID: 37456022}
   - component: {fileID: 37456024}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Rim18
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -14435,7 +14435,7 @@ GameObject:
   - component: {fileID: 457853056}
   - component: {fileID: 457853055}
   - component: {fileID: 457853057}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Rim27
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -27426,7 +27426,7 @@ GameObject:
   - component: {fileID: 896453763}
   - component: {fileID: 896453762}
   - component: {fileID: 896453764}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Rim23
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -49541,7 +49541,7 @@ GameObject:
   - component: {fileID: 1632080857}
   - component: {fileID: 1632080856}
   - component: {fileID: 1632080858}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Rim28
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -52476,7 +52476,7 @@ GameObject:
   - component: {fileID: 1760177003}
   - component: {fileID: 1760177002}
   - component: {fileID: 1760177004}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Rim24
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -59635,7 +59635,7 @@ GameObject:
   - component: {fileID: 2031153009}
   - component: {fileID: 2031153008}
   - component: {fileID: 2031153010}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Rim25
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -61312,7 +61312,7 @@ GameObject:
   - component: {fileID: 2091807731}
   - component: {fileID: 2091807730}
   - component: {fileID: 2091807732}
-  m_Layer: 0
+  m_Layer: 3
   m_Name: Rim19
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -62951,6 +62951,7 @@ MonoBehaviour:
   _deleteSaveNow: 0
   _firstSceneName: "\u0418\u0437\u0443\u043C\u0440\u0443\u0434\u043D\u044B\u0439
     \u0438\u0441\u0442\u043E\u0447\u043D\u0438\u043A"
+  _saveLockDuration: 2
 --- !u!114 &2143906182
 MonoBehaviour:
   m_ObjectHideFlags: 0
