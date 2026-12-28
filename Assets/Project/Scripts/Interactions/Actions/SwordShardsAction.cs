@@ -1,4 +1,4 @@
-using System.Collections;
+п»їusing System.Collections;
 using UnityEngine;
 using Cinemachine;
 using TMPro;
@@ -47,7 +47,7 @@ public class SwordShardsAction : InteractAction {
         if (_hudGroup != null) _hudGroup.alpha = 0f;
         if (_abilityBarUI != null) _abilityBarUI.SetActive(false);
 
-        // 1. Затемняем экран перед переходом в прошлое
+        // 1. Р—Р°С‚РµРјРЅСЏРµРј СЌРєСЂР°РЅ РїРµСЂРµРґ РїРµСЂРµС…РѕРґРѕРј РІ РїСЂРѕС€Р»РѕРµ
         yield return UIFader.Fade(_fadeGroup, 0f, 1f, _fadeTime);
 
         if (_pastSceneRoot != null) _pastSceneRoot.SetActive(true);
@@ -59,22 +59,22 @@ public class SwordShardsAction : InteractAction {
             _filterGroup.alpha = 1f;
         }
 
-        // Переключаем камеру (под черным экраном)
+        // РџРµСЂРµРєР»СЋС‡Р°РµРј РєР°РјРµСЂСѓ (РїРѕРґ С‡РµСЂРЅС‹Рј СЌРєСЂР°РЅРѕРј)
         if (CameraManager.Instance != null && _pastCamera != null) {
             CameraManager.Instance.EnterDialogueMode(_pastCamera);
         }
 
         yield return null;
 
-        _titleText.text = "Прошлое...";
+        _titleText.text = "РџСЂРѕС€Р»РѕРµ...";
         _titleText.gameObject.SetActive(true);
 
-        // Открываем экран в прошлом
+        // РћС‚РєСЂС‹РІР°РµРј СЌРєСЂР°РЅ РІ РїСЂРѕС€Р»РѕРј
         yield return UIFader.Fade(_fadeGroup, 1f, 0f, _fadeTime);
         yield return new WaitForSeconds(_titleHoldTime);
         _titleText.gameObject.SetActive(false);
 
-        // 2. Диалог
+        // 2. Р”РёР°Р»РѕРі
         TalkingAnimator[] talkers = new TalkingAnimator[] { _fatherAnim, _dashenYoungAnim };
         DialogueManager.Instance.StartCinematicDialogue(_memoryDialogue, talkers);
 
@@ -84,10 +84,12 @@ public class SwordShardsAction : InteractAction {
 
         if (_pastSceneRoot != null) _pastSceneRoot.SetActive(false);
 
-        // 3. Пазл
+        // 3. РџР°Р·Р»
         bool puzzleFinished = false;
+        void OnCompleted() { puzzleFinished = true; }
+        if (player != null) { player.ForceStopForCinematic(); player.enabled = false; }
         if (SwordPuzzleManager.Instance != null) {
-            SwordPuzzleManager.Instance.OnPuzzleCompleted += () => puzzleFinished = true;
+            SwordPuzzleManager.Instance.OnPuzzleCompleted += OnCompleted;
             SwordPuzzleManager.Instance.StartPuzzle();
         } else {
             puzzleFinished = true;
@@ -96,27 +98,29 @@ public class SwordShardsAction : InteractAction {
         while (!puzzleFinished) {
             yield return null;
         }
+        if (SwordPuzzleManager.Instance != null) SwordPuzzleManager.Instance.OnPuzzleCompleted -= OnCompleted;
 
-        // 4. ЗАТЕМНЯЕМ ЭКРАН ПЕРЕД ВОЗВРАТОМ (Пока камера еще в прошлом!)
+        // 4. Р—РђРўР•РњРќРЇР•Рњ Р­РљР РђРќ РџР•Р Р•Р” Р’РћР—Р’Р РђРўРћРњ (РџРѕРєР° РєР°РјРµСЂР° РµС‰Рµ РІ РїСЂРѕС€Р»РѕРј!)
         yield return UIFader.Fade(_fadeGroup, 0f, 1f, _fadeTime);
 
-        // Меняем модели меча и фильтр, пока экран черный
+        // РњРµРЅСЏРµРј РјРѕРґРµР»Рё РјРµС‡Р° Рё С„РёР»СЊС‚СЂ, РїРѕРєР° СЌРєСЂР°РЅ С‡РµСЂРЅС‹Р№
         if (_wholeSwordModel != null) _wholeSwordModel.SetActive(false);
         if (_shardsModel != null) _shardsModel.SetActive(true);
         if (_filterGroup != null) _filterGroup.gameObject.SetActive(false);
 
-        // 5. ВОЗВРАЩАЕМ КАМЕРУ (Экран все еще черный)
+        // 5. Р’РћР—Р’Р РђР©РђР•Рњ РљРђРњР•Р РЈ (Р­РєСЂР°РЅ РІСЃРµ РµС‰Рµ С‡РµСЂРЅС‹Р№)
         if (CameraManager.Instance != null) {
             CameraManager.Instance.ExitDialogueMode();
-            // Ждем, пока Cinemachine сделает свой блендинг. 
-            // Даже если экран черный, ждем это время, чтобы камера успела встать на место.
+            // Р–РґРµРј, РїРѕРєР° Cinemachine СЃРґРµР»Р°РµС‚ СЃРІРѕР№ Р±Р»РµРЅРґРёРЅРі. 
+            // Р”Р°Р¶Рµ РµСЃР»Рё СЌРєСЂР°РЅ С‡РµСЂРЅС‹Р№, Р¶РґРµРј СЌС‚Рѕ РІСЂРµРјСЏ, С‡С‚РѕР±С‹ РєР°РјРµСЂР° СѓСЃРїРµР»Р° РІСЃС‚Р°С‚СЊ РЅР° РјРµСЃС‚Рѕ.
             yield return new WaitForSeconds(1.5f);
         }
 
-        // Включаем игрока и ждем пару кадров
+        // Р’РєР»СЋС‡Р°РµРј РёРіСЂРѕРєР° Рё Р¶РґРµРј РїР°СЂСѓ РєР°РґСЂРѕРІ
         SetPlayerVisible(player, true);
         if (player != null) {
             player.enabled = true;
+            if (PlayerProgress.Instance != null) PlayerProgress.Instance.GiveSword();
             if (player.Sword != null) {
                 player.Sword.enabled = true;
                 player.Sword.ShowOnPickup();
@@ -126,10 +130,10 @@ public class SwordShardsAction : InteractAction {
         yield return null;
         yield return null;
 
-        _titleText.text = "Возвращение в настоящее...";
+        _titleText.text = "Р’РѕР·РІСЂР°С‰РµРЅРёРµ РІ РЅР°СЃС‚РѕСЏС‰РµРµ...";
         _titleText.gameObject.SetActive(true);
 
-        // 6. ОТКРЫВАЕМ ЭКРАН (Теперь камера уже точно на игроке)
+        // 6. РћРўРљР Р«Р’РђР•Рњ Р­РљР РђРќ (РўРµРїРµСЂСЊ РєР°РјРµСЂР° СѓР¶Рµ С‚РѕС‡РЅРѕ РЅР° РёРіСЂРѕРєРµ)
         yield return UIFader.Fade(_fadeGroup, 1f, 0f, _fadeTime);
         yield return new WaitForSeconds(_titleHoldTime);
 
@@ -142,7 +146,7 @@ public class SwordShardsAction : InteractAction {
 
         CursorUtils.Lock();
 
-        // 7. РАЗБЛОКИРУЕМ УПРАВЛЕНИЕ КАМЕРОЙ (Игрок уже всё видит и камера на месте)
+        // 7. Р РђР—Р‘Р›РћРљРР РЈР•Рњ РЈРџР РђР’Р›Р•РќРР• РљРђРњР•Р РћР™ (РРіСЂРѕРє СѓР¶Рµ РІСЃС‘ РІРёРґРёС‚ Рё РєР°РјРµСЂР° РЅР° РјРµСЃС‚Рµ)
         if (CameraManager.Instance != null) {
             CameraManager.Instance.UnfreezePlayerInput();
         }
@@ -159,7 +163,7 @@ public class SwordShardsAction : InteractAction {
         if (player == null) return;
         var renderers = player.GetComponentsInChildren<Renderer>();
         foreach (var r in renderers) {
-            if (r.gameObject.name != "Sword") r.enabled = visible;
+            if (r.GetComponentInParent<Sword>(true) == null) r.enabled = visible;
         }
     }
 }
