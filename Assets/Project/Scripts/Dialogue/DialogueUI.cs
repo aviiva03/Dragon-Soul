@@ -21,6 +21,7 @@ public class DialogueUI : MonoBehaviour {
     [SerializeField] private float _typeSpeed = 0.03f;
 
     private bool _isTyping;
+    private bool _advanceInputHeld;
     private bool _advanceRequested;
     private bool _isWaitingForChoice;
     private bool _isTextFullyRevealed;
@@ -28,6 +29,25 @@ public class DialogueUI : MonoBehaviour {
 
     private void Awake() {
         DialogueFrameGraphic.Attach(_canvasGroup);
+        // Keep the text inside the gold border even on the longest dialogue nodes.
+        var panel=(RectTransform)_canvasGroup.transform;
+        panel.sizeDelta=new Vector2(panel.sizeDelta.x,360f);
+        panel.anchoredPosition=new Vector2(panel.anchoredPosition.x,215f);
+        var speaker=_speakerNameText.rectTransform;
+        speaker.anchorMin=speaker.anchorMax=new Vector2(0,1);
+        speaker.pivot=new Vector2(0,1);
+        speaker.anchoredPosition=new Vector2(72,-56);
+        speaker.sizeDelta=new Vector2(1050,43);
+        var body=_dialogueText.rectTransform;
+        body.anchorMin=Vector2.zero;body.anchorMax=Vector2.one;
+        body.offsetMin=new Vector2(75,49);
+        body.offsetMax=new Vector2(-75,-108);
+        _dialogueText.enableAutoSizing=true;
+        _dialogueText.fontSizeMin=24;
+        _dialogueText.fontSizeMax=39;
+        _dialogueText.overflowMode=TextOverflowModes.Overflow;
+        var choiceRect=_choicesContainer as RectTransform;
+        if(choiceRect)choiceRect.anchoredPosition=new Vector2(choiceRect.anchoredPosition.x,370);
         _speakerNameText.color = new Color(1f, .83f, .45f);
         _dialogueText.color = new Color(1f, .95f, .83f);
         _canvasGroup.alpha = 0f;
@@ -92,10 +112,14 @@ public class DialogueUI : MonoBehaviour {
 
     private void Update() {
         if (!gameObject.activeSelf) return;
+        var keyboard=Keyboard.current;
+        var mouse=Mouse.current;
+        bool held=(keyboard!=null&&(keyboard.spaceKey.isPressed||keyboard.enterKey.isPressed))||
+                  (mouse!=null&&mouse.leftButton.isPressed);
+        bool advancePressed=(keyboard!=null&&(keyboard.spaceKey.wasPressedThisFrame||keyboard.enterKey.wasPressedThisFrame))||
+                            (mouse!=null&&mouse.leftButton.wasPressedThisFrame)||(held&&!_advanceInputHeld);
+        _advanceInputHeld=held;
         if (_isWaitingForChoice) return;
-
-        bool advancePressed = (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) ||
-                              (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame);
 
         if (advancePressed) {
             if (_isTyping) {
@@ -114,10 +138,22 @@ public class DialogueUI : MonoBehaviour {
             GameObject btnObj = Instantiate(_choiceButtonPrefab, _choicesContainer);
 
             TMP_Text btnText = btnObj.GetComponentInChildren<TMP_Text>();
-            if (btnText != null) btnText.text = choices[i].choiceText;
+            if (btnText != null) {
+                btnText.text = choices[i].choiceText;
+                btnText.color=new Color(1f,.95f,.81f);
+            }
 
             Button btn = btnObj.GetComponent<Button>();
             if (btn != null) {
+                var colors=btn.colors;
+                var image=btnObj.GetComponent<Image>();
+                if(image)image.color=new Color(.29f,.145f,.075f);
+                btn.transition=Selectable.Transition.ColorTint;
+                colors.normalColor=Color.white;
+                colors.highlightedColor=new Color(1f,.88f,.64f);
+                colors.pressedColor=new Color(.74f,.61f,.41f);
+                colors.selectedColor=colors.highlightedColor;
+                btn.colors=colors;
                 btn.onClick.AddListener(() => {
                     _selectedChoiceIndex = index;
                 });

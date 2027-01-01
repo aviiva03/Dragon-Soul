@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using Cinemachine;
 
@@ -12,7 +13,7 @@ public class DialogueManager : MonoBehaviour {
 
     [Header("Settings")]
     [SerializeField] private float _hudFadeDuration = 0.3f;
-    [SerializeField] private float _cameraBlendTime = 1.5f; // Время ожидания, пока камера долетит
+    [SerializeField] private float _cameraBlendTime = 1.5f; // пїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ
 
     public bool IsDialogueActive { get; private set; }
 
@@ -54,11 +55,13 @@ public class DialogueManager : MonoBehaviour {
 
         CursorUtils.Unlock();
 
-        // ПЕРЕКЛЮЧАЕМ КАМЕРУ
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         CinemachineVirtualCamera currentCamera = dialogueCamera;
+        bool intro=dialogue.dialogueID=="IntroDialogue";
+        if(intro)HideIntroForeground(dialogueCamera);
         if (isStandardDialogue && currentCamera != null && CameraManager.Instance != null) {
             CameraManager.Instance.EnterDialogueMode(currentCamera);
-            // Ждем, пока камера долетит (используем время из Cinemachine Brain, либо заданное тут)
+            // пїЅпїЅпїЅпїЅ, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅ (пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅ пїЅпїЅ Cinemachine Brain, пїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅ)
             yield return new WaitForSeconds(_cameraBlendTime);
         }
 
@@ -70,6 +73,7 @@ public class DialogueManager : MonoBehaviour {
 
             yield return TryChangeCamera(node.overrideCameraName, dialogueCamera, currentCamera);
             currentCamera = _currentCameraCache;
+            if(intro && currentCamera!=dialogueCamera)RestoreIntroForeground();
 
             UpdateGestures(charactersToAnimate, node.speakerName);
             yield return _dialogueUI.ShowNodeRoutine(node);
@@ -88,7 +92,7 @@ public class DialogueManager : MonoBehaviour {
             }
         }
 
-        // ВОЗВРАЩАЕМ КАМЕРУ
+        // пїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅпїЅ пїЅпїЅпїЅпїЅпїЅпїЅ
         if (isStandardDialogue && CameraManager.Instance != null) {
             CameraManager.Instance.ExitDialogueMode();
             yield return new WaitForSeconds(_cameraBlendTime);
@@ -106,6 +110,7 @@ public class DialogueManager : MonoBehaviour {
             yield return UIFader.Fade(_hudCanvasGroup, 0f, 1f, _hudFadeDuration);
         }
 
+        RestoreIntroForeground();
         CursorUtils.Lock();
 
         if (!string.IsNullOrEmpty(dialogue.dialogueID) && PlayerProgress.Instance != null) {
@@ -115,6 +120,43 @@ public class DialogueManager : MonoBehaviour {
         IsDialogueActive = false;
         if (objectToDestroy != null) Destroy(objectToDestroy);
     }
+
+    // The opening camera sits inside the new bamboo grove. Hide only nearby foliage
+    // while that camera is in use, then restore exactly the same landscape.
+    readonly List<Renderer> _introForeground=new List<Renderer>();
+    Light _introFill;
+    void HideIntroForeground(CinemachineVirtualCamera camera) {
+        RestoreIntroForeground();
+        if(!camera)return;
+        var origin=camera.transform.position;
+        if(_playerController){
+            var foot=_playerController.transform.position;
+            Vector3 toCamera=(origin-foot).normalized;
+            _introFill=new GameObject("Biyu intro soft fill").AddComponent<Light>();
+            _introFill.transform.position=foot+Vector3.up*2.35f+toCamera*1.65f;
+            _introFill.type=LightType.Point;
+            _introFill.color=new Color(1f,.88f,.72f);
+            _introFill.range=7f;
+            _introFill.intensity=4.5f;
+            _introFill.shadows=LightShadows.None;
+        }
+        var seen=new HashSet<Renderer>();
+        foreach(var t in FindObjectsOfType<Transform>()){
+            if(!t.name.StartsWith("Bamboo",System.StringComparison.OrdinalIgnoreCase))continue;
+            var delta=t.position-origin;delta.y=0;
+            if(delta.sqrMagnitude>49f)continue;
+            foreach(var r in t.GetComponentsInChildren<Renderer>()){
+                if(!r.enabled||!seen.Add(r))continue;
+                _introForeground.Add(r);r.enabled=false;
+            }
+        }
+    }
+    void RestoreIntroForeground(){
+        foreach(var r in _introForeground)if(r)r.enabled=true;
+        _introForeground.Clear();
+        if(_introFill){_introFill.enabled=false;Destroy(_introFill.gameObject);_introFill=null;}
+    }
+    void OnDisable()=>RestoreIntroForeground();
 
     private CinemachineVirtualCamera _currentCameraCache;
 
